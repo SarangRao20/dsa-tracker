@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>DSA.181 — Multi-Sheet Practice Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23131315'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%234edea3' font-family='monospace' font-weight='700' font-size='15'>&lt;/&gt;</text></svg>" />
   <link href="https://fonts.googleapis.com" rel="preconnect" />
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -186,6 +187,13 @@
         <button id="open-guide-btn" class="w-full flex items-center gap-space-sm px-space-sm py-1.5 rounded-lg text-body-sm font-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
           <span class="material-symbols-outlined">menu_book</span>
           <span>4-Step Loop &amp; Constraints</span>
+        </button>
+        <button id="gist-sync-btn" class="w-full flex items-center justify-between px-space-sm py-1.5 rounded-lg text-body-sm font-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
+          <span class="flex items-center gap-space-sm">
+            <span class="material-symbols-outlined">cloud_sync</span>
+            <span>Cloud Sync (Gist)</span>
+          </span>
+          <span class="font-label-sm text-label-sm text-secondary" id="gist-status-lbl">Off</span>
         </button>
         <button id="export-btn" class="w-full flex items-center gap-space-sm px-space-sm py-1.5 rounded-lg text-body-sm font-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
           <span class="material-symbols-outlined">download</span>
@@ -1458,10 +1466,31 @@ async function fetchLCStats() {
   if (!state.lcUser) return;
   const el = document.getElementById("lc-stats-body");
   el.innerHTML = `<span class="font-label-sm text-on-surface-variant">Fetching @${state.lcUser}...</span>`;
+  const user = encodeURIComponent(state.lcUser);
   try {
-    const res = await fetch(`https://leetcode-stats-api.herokuapp.com/${encodeURIComponent(state.lcUser)}`);
-    const data = await res.json();
-    if (data && data.status === "success") {
+    let data = null;
+    try {
+      const r1 = await fetch(`https://leetcode-api-faisalshohag.vercel.app/${user}`);
+      if (r1.ok) {
+        const d1 = await r1.json();
+        if (d1 && typeof d1.totalSolved === "number") data = d1;
+      }
+    } catch {}
+    if (!data) {
+      const r2 = await fetch(`https://alfa-leetcode-api.onrender.com/${user}/solved`);
+      if (r2.ok) {
+        const d2 = await r2.json();
+        if (d2 && typeof d2.solvedProblem === "number") {
+          data = {
+            totalSolved: d2.solvedProblem,
+            easySolved: d2.easySolved,
+            mediumSolved: d2.mediumSolved,
+            hardSolved: d2.hardSolved
+          };
+        }
+      }
+    }
+    if (data) {
       state.lcStats = {
         totalSolved: data.totalSolved,
         easySolved: data.easySolved,
@@ -1471,12 +1500,114 @@ async function fetchLCStats() {
       saveState();
       renderLC();
     } else {
-      el.innerHTML = `<span class="font-label-sm text-error">Could not fetch @${state.lcUser}. Check username.</span>`;
+      el.innerHTML = `<span class="font-label-sm text-error">User "@${state.lcUser}" not found on LeetCode.</span>`;
     }
   } catch {
-    el.innerHTML = `<span class="font-label-sm text-on-surface-variant">LC API unavailable offline. <a class="underline text-on-surface" href="https://leetcode.com/u/${encodeURIComponent(state.lcUser)}/" target="_blank">Open Profile</a></span>`;
+    el.innerHTML = `<span class="font-label-sm text-on-surface-variant">LC API unavailable. <a class="underline text-on-surface" href="https://leetcode.com/u/${user}/" target="_blank">Open Profile</a></span>`;
   }
 }
+
+// Optional Private GitHub Gist Cloud Sync
+let gistSyncTimer = null;
+function updateGistLabel(text) {
+  const lbl = document.getElementById("gist-status-lbl");
+  if (lbl) lbl.textContent = text;
+}
+if (state.gistToken && state.gistId) updateGistLabel("On");
+
+async function pushToGist() {
+  if (!state.gistToken) return;
+  updateGistLabel("Syncing...");
+  const payload = {
+    description: "DSA Tracker Progress Backup",
+    public: false,
+    files: {
+      "dsa-progress.json": {
+        content: JSON.stringify({ done: state.done, rev: state.rev, activity: state.activity, lcUser: state.lcUser }, null, 2)
+      }
+    }
+  };
+  try {
+    const url = state.gistId
+      ? `https://api.github.com/gists/${state.gistId}`
+      : "https://api.github.com/gists";
+    const res = await fetch(url, {
+      method: state.gistId ? "PATCH" : "POST",
+      headers: {
+        Authorization: `Bearer ${state.gistToken}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (!state.gistId && data.id) {
+        state.gistId = data.id;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+      updateGistLabel("Synced");
+    } else {
+      updateGistLabel("Err");
+    }
+  } catch {
+    updateGistLabel("Offline");
+  }
+}
+
+async function pullFromGist() {
+  if (!state.gistToken || !state.gistId) return false;
+  try {
+    const res = await fetch(`https://api.github.com/gists/${state.gistId}`, {
+      headers: { Authorization: `Bearer ${state.gistToken}`, Accept: "application/vnd.github+json" }
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    const raw = data.files?.["dsa-progress.json"]?.content;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.done) state.done = { ...parsed.done, ...state.done };
+      if (parsed.rev) state.rev = { ...parsed.rev, ...state.rev };
+      if (parsed.activity) state.activity = { ...parsed.activity, ...state.activity };
+      if (parsed.lcUser && !state.lcUser) state.lcUser = parsed.lcUser;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateGistLabel("Synced");
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
+const origSaveState = saveState;
+saveState = function() {
+  origSaveState();
+  if (state.gistToken) {
+    clearTimeout(gistSyncTimer);
+    gistSyncTimer = setTimeout(pushToGist, 1500);
+  }
+};
+
+document.getElementById("gist-sync-btn").addEventListener("click", async () => {
+  const token = prompt("Enter a GitHub Personal Access Token (with ONLY 'gist' scope) to auto-sync to a Private Gist.\nLeave empty to disable:", state.gistToken || "");
+  if (token === null) return;
+  state.gistToken = token.trim();
+  if (!state.gistToken) {
+    delete state.gistId;
+    origSaveState();
+    updateGistLabel("Off");
+    return;
+  }
+  const existingId = prompt("Optional: Paste existing Gist ID to restore from another device (or leave blank to create a new Private Gist):", state.gistId || "");
+  if (existingId !== null && existingId.trim()) {
+    state.gistId = existingId.trim();
+    const ok = await pullFromGist();
+    if (ok) render();
+  }
+  await pushToGist();
+  if (state.gistId) {
+    alert(`Cloud Sync enabled! Save your Gist ID for restoring on other devices:\n\n${state.gistId}`);
+  }
+});
 
 document.getElementById("lc-set-btn").addEventListener("click", () => {
   const u = prompt("Enter your LeetCode username:", state.lcUser || "");

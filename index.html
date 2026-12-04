@@ -233,6 +233,10 @@
             <span class="material-symbols-outlined" style="font-size:14px;">architecture</span>
             <span>System Design</span>
           </button>
+          <button class="sheet-tab-btn px-3 py-1 rounded text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 inline-flex items-center gap-1" data-sheet="backend" type="button">
+            <span class="material-symbols-outlined" style="font-size:14px;">menu_book</span>
+            <span>Backend Handbook</span>
+          </button>
         </div>
 
         <!-- Inline JetBrains Mono Counters -->
@@ -281,12 +285,18 @@
 
     <!-- Workspace Container -->
     <div class="max-w-6xl mx-auto px-space-md md:px-space-lg py-space-lg space-y-space-lg">
-      <!-- Activity Calendar, Streak & LeetCode Sync Strip -->
+      <!-- Month-wise Activity Calendar, Streak & LeetCode Sync Strip -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
         <div class="lg:col-span-8 bg-surface-container-low border border-outline-variant rounded-xl p-space-md flex flex-col justify-between gap-space-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-space-sm">
-              <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Activity (Last 90 Days)</span>
+              <button id="cal-prev-btn" class="p-1 rounded border border-outline-variant hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" type="button" title="Previous month">
+                <span class="material-symbols-outlined" style="font-size:14px;">chevron_left</span>
+              </button>
+              <span class="font-label-sm text-label-sm text-on-surface uppercase min-w-[115px] text-center" id="cal-month-label">December 2026</span>
+              <button id="cal-next-btn" class="p-1 rounded border border-outline-variant hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" type="button" title="Next month">
+                <span class="material-symbols-outlined" style="font-size:14px;">chevron_right</span>
+              </button>
               <span id="today-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-label-sm text-label-sm bg-tertiary-fixed-dim/10 text-tertiary-fixed-dim border border-tertiary-fixed-dim/20">
                 <span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
                 <span>0 solved today</span>
@@ -294,10 +304,13 @@
             </div>
             <div class="flex items-center gap-3 font-label-sm text-label-sm text-on-surface-variant">
               <span>Streak: <strong class="text-on-surface" id="streak-count">0d</strong></span>
-              <span>Active Days: <strong class="text-on-surface" id="active-days-count">0</strong></span>
+              <span>Month Total: <strong class="text-on-surface" id="active-days-count">0</strong></span>
             </div>
           </div>
-          <div class="flex flex-wrap gap-1 pt-1" id="activity-heatmap"></div>
+          <div class="grid grid-cols-7 gap-1 text-center font-label-sm text-label-sm text-on-surface-variant pt-1">
+            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+          </div>
+          <div class="grid grid-cols-7 gap-1" id="activity-heatmap"></div>
         </div>
 
         <div class="lg:col-span-4 bg-surface-container-low border border-outline-variant rounded-xl p-space-md flex flex-col justify-between gap-space-sm">
@@ -362,8 +375,46 @@
         </div>
       </section>
 
+      <!-- Backend Handbook Reader (shown only in Backend Handbook tab) -->
+      <section class="hidden bg-surface-container-low border border-outline-variant rounded-xl p-space-lg space-y-space-md" id="backend-reader-section">
+        <div class="flex flex-wrap items-center justify-between gap-space-sm border-b border-outline-variant pb-space-md">
+          <div>
+            <span class="font-label-sm text-label-sm text-secondary uppercase" id="reader-chapter-num">Chapter 01</span>
+            <h2 class="font-headline-md text-headline-md text-on-surface mt-0.5" id="reader-chapter-title">Title</h2>
+          </div>
+          <button id="reader-done-btn" class="px-3 py-1.5 rounded-lg border font-label-lg text-label-lg transition-colors duration-150 inline-flex items-center gap-1.5" type="button">
+            <span class="material-symbols-outlined" style="font-size:16px;">check_circle</span>
+            <span id="reader-done-lbl">Mark Chapter Read</span>
+          </button>
+        </div>
+        <div class="space-y-space-md text-body-lg leading-relaxed">
+          <div class="p-space-md rounded-lg bg-surface-container-lowest border border-outline-variant">
+            <div class="font-label-sm text-label-sm text-on-surface-variant uppercase mb-1">1. Core Mental Model (Why It Exists)</div>
+            <p class="text-on-surface m-0" id="reader-summary"></p>
+          </div>
+          <div>
+            <div class="font-label-sm text-label-sm text-on-surface-variant uppercase mb-2">2. First-Principles Mechanics &amp; Production Patterns</div>
+            <ul class="list-disc pl-5 space-y-2 text-on-surface-variant" id="reader-points"></ul>
+          </div>
+          <div class="p-space-md rounded-lg bg-tertiary-fixed-dim/10 border border-tertiary-fixed-dim/25">
+            <div class="font-label-sm text-label-sm text-tertiary-fixed-dim uppercase mb-1">3. Production Pitfall / Interview Gotcha</div>
+            <p class="text-on-surface text-body-md m-0" id="reader-gotcha"></p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-space-md border-t border-outline-variant">
+          <button id="reader-prev-btn" class="px-3 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container-high font-label-lg text-label-lg text-on-surface inline-flex items-center gap-1" type="button">
+            <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span>
+            <span>Previous</span>
+          </button>
+          <button id="reader-next-btn" class="px-3 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container-high font-label-lg text-label-lg text-on-surface inline-flex items-center gap-1" type="button">
+            <span>Next</span>
+            <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span>
+          </button>
+        </div>
+      </section>
+
       <!-- Problem List Table -->
-      <section class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden">
+      <section class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden" id="problem-table-section">
         <div class="hidden md:grid md:grid-cols-12 items-center px-space-md py-space-sm border-b border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
           <div class="col-span-1">Done</div>
           <div class="col-span-4">Problem</div>
@@ -1215,39 +1266,36 @@ const BACKEND_NOTES = {
   }
 };
 
+const BACKEND_CHAPTERS = [
+  { id: "bk01", short: "01. Backend & Servers", icon: "dns", title: "What is a Backend & How Servers Work", slug: "what-is-a-backend-how-servers-work" },
+  { id: "bk02", short: "02. HTTP Internals", icon: "http", title: "Understanding HTTP for Backend Engineers", slug: "understanding-http-for-backend-engineers" },
+  { id: "bk03", short: "03. Routing", icon: "alt_route", title: "Routing: Static, Dynamic, Query & Versioning", slug: "routing-static-dynamic-query-versioning" },
+  { id: "bk04", short: "04. Serialization", icon: "data_object", title: "Serialization and Deserialization", slug: "serialization-and-deserialization" },
+  { id: "bk05", short: "05. Auth & AuthZ", icon: "lock", title: "Authentication and Authorization", slug: "authentication-and-authorization" },
+  { id: "bk06", short: "06. Validation", icon: "verified", title: "Validations and Transformations", slug: "validations-and-transformations" },
+  { id: "bk07", short: "07. Layered Arch", icon: "layers", title: "Controllers, Services, Repositories & Middlewares", slug: "controllers-services-repositories-middlewares" },
+  { id: "bk08", short: "08. REST API Design", icon: "api", title: "Complete REST API Design", slug: "complete-rest-api-design" },
+  { id: "bk09", short: "09. Postgres Internals", icon: "storage", title: "Mastering Databases with Postgres", slug: "mastering-databases-with-postgres" },
+  { id: "bk10", short: "10. Caching", icon: "bolt", title: "Caching Internals and Patterns", slug: "caching-internals-and-patterns" },
+  { id: "bk11", short: "11. Task Queues", icon: "queue", title: "Task Queues and Background Jobs", slug: "task-queues-and-background-jobs" },
+  { id: "bk12", short: "12. Full-Text Search", icon: "search", title: "Full-Text Search using Elasticsearch", slug: "full-text-search-using-elasticsearch" },
+  { id: "bk13", short: "13. Fault Tolerance", icon: "shield", title: "Error Handling & Fault Tolerant Systems", slug: "error-handling-fault-tolerant-systems" },
+  { id: "bk14", short: "14. Config Mgmt", icon: "tune", title: "Production-Grade Configuration Management", slug: "production-grade-configuration-management" },
+  { id: "bk15", short: "15. Observability", icon: "monitoring", title: "Logging, Monitoring and Observability", slug: "logging-monitoring-and-observability" },
+  { id: "bk16", short: "16. Graceful Shutdown", icon: "power_settings_new", title: "Graceful Shutdown", slug: "graceful-shutdown" },
+  { id: "bk17", short: "17. Backend Security", icon: "security", title: "Backend Security: Everything You Need", slug: "backend-security-everything-you-need" },
+  { id: "bk18", short: "18. Scaling & Perf", icon: "trending_up", title: "Backend Scaling & Performance Engineering", slug: "backend-scaling-performance-engineering" },
+  { id: "bk19", short: "19. IO vs CPU", icon: "memory", title: "Concurrency & Parallelism: IO vs CPU", slug: "concurrency-parallelism-io-vs-cpu" },
+  { id: "bk20", short: "20. Object Storage", icon: "cloud_upload", title: "Object Storage (S3 Internals)", slug: "object-storage-s3-internals" },
+  { id: "bk21", short: "21. Real-Time", icon: "sync_alt", title: "Real-Time Backends (WebSockets & SSE)", slug: "real-time-backends-websockets-sse" },
+  { id: "bk22", short: "22. Testing", icon: "science", title: "Testing for Backend Engineers", slug: "testing-for-backend-engineers" },
+  { id: "bk23", short: "23. 12-Factor App", icon: "checklist", title: "The Twelve-Factor App", slug: "the-twelve-factor-app" },
+  { id: "bk24", short: "24. OpenAPI", icon: "description", title: "OpenAPI: Universal Contract", slug: "openapi-universal-contract" },
+  { id: "bk25", short: "25. Webhooks", icon: "webhook", title: "Webhooks: How the Server Calls You", slug: "webhooks-how-the-server-calls-you" },
+  { id: "bk26", short: "26. DevOps", icon: "deployed_code", title: "DevOps for Backend Engineers", slug: "devops-for-backend-engineers" }
+];
+
 const SD_SECTIONS = [
-  {
-    id: "sd0", short: "00. Backend Internals", icon: "terminal",
-    title: "System Design 00: Backend & Prod Internals (First Principles)",
-    problems: [
-      ["What is a Backend & How Servers Work", "Easy", "Backend Internals", "Open ports, sockets, stateless serving", "#"],
-      ["Understanding HTTP for Backend Engineers", "Easy", "Backend Internals", "Methods, status codes, Keep-Alive, headers", "#"],
-      ["Routing: Static, Dynamic, Query & Versioning", "Easy", "Backend Internals", "Method+Path mapping, v1/v2 routes", "#"],
-      ["Serialization and Deserialization", "Easy", "Backend Internals", "JSON vs Protobuf, wire format", "#"],
-      ["Authentication and Authorization", "Medium", "Backend Internals", "Sessions vs JWT, RBAC, IDOR checks", "#"],
-      ["Validations and Transformations", "Easy", "Backend Internals", "Syntactic/semantic validation & normalization", "#"],
-      ["Controllers, Services, Repositories & Middlewares", "Medium", "Backend Internals", "Layered architecture & request context", "#"],
-      ["Complete REST API Design", "Medium", "Backend Internals", "Resources, pagination, idempotency keys", "#"],
-      ["Mastering Databases with Postgres", "Medium", "Backend Internals", "B-Tree indexes, ACID, MVCC, pooling", "#"],
-      ["Caching Internals and Patterns", "Medium", "Backend Internals", "Cache-aside, TTL, LRU/LFU, stampede", "#"],
-      ["Task Queues and Background Jobs", "Medium", "Backend Internals", "Async workers, retries, DLQ", "#"],
-      ["Full-Text Search using Elasticsearch", "Medium", "Backend Internals", "Inverted index, analyzers, BM25", "#"],
-      ["Error Handling & Fault Tolerant Systems", "Medium", "Backend Internals", "Timeouts, backoff+jitter, circuit breakers", "#"],
-      ["Production-Grade Configuration Management", "Easy", "Backend Internals", "Env vars, secrets, feature flags", "#"],
-      ["Logging, Monitoring and Observability", "Medium", "Backend Internals", "Structured logs, RED metrics, tracing", "#"],
-      ["Graceful Shutdown", "Medium", "Backend Internals", "SIGTERM, draining requests, pool cleanup", "#"],
-      ["Backend Security: Everything You Need", "Hard", "Backend Internals", "SQLi, bcrypt/Argon2, JWT, IDOR, CORS", "#"],
-      ["Backend Scaling & Performance Engineering", "Hard", "Backend Internals", "Horizontal scaling, CDN, read replicas", "#"],
-      ["Concurrency & Parallelism: IO vs CPU", "Medium", "Backend Internals", "Event loops, threads, GIL, worker pools", "#"],
-      ["Object Storage (S3 Internals)", "Medium", "Backend Internals", "Pre-signed URLs, durability, CDN", "#"],
-      ["Real-Time Backends (WebSockets & SSE)", "Medium", "Backend Internals", "Polling vs SSE vs WebSockets + Pub/Sub", "#"],
-      ["Testing for Backend Engineers", "Medium", "Backend Internals", "Unit mocks vs integration Testcontainers", "#"],
-      ["The Twelve-Factor App", "Easy", "Backend Internals", "Cloud-native portability & disposability", "#"],
-      ["OpenAPI: Universal Contract", "Easy", "Backend Internals", "Schema-first docs, SDKs & validation", "#"],
-      ["Webhooks: How the Server Calls You", "Medium", "Backend Internals", "HMAC verify, quick 200 + queue, idempotent", "#"],
-      ["DevOps for Backend Engineers", "Medium", "Backend Internals", "Docker, CI/CD, healthz/readyz, rollouts", "#"]
-    ]
-  },
   {
     id: "sd1", short: "01. SOLID & Patterns", icon: "architecture",
     title: "System Design 01: SOLID & Design Patterns (LLD)",
@@ -1341,12 +1389,21 @@ if (state.theme === "light") {
   document.getElementById("theme-icon").textContent = "light_mode";
 }
 
-let activeSheet = "hybrid"; // hybrid | neetcode | a2z | algo | sd
-let activeSectionId = "h1";
+let activeSheet = state.activeSheet || "hybrid"; // hybrid | neetcode | a2z | algo | sd | backend
+let activeSectionId = state.activeSectionId || "h1";
 let statusFilter = "all";
 let diffFilter = "all";
 let searchQuery = "";
 let templatesExpanded = true;
+let calDate = new Date();
+
+// Sync active sheet tab button UI on load
+document.querySelectorAll(".sheet-tab-btn").forEach(b => {
+  const isSel = b.dataset.sheet === activeSheet;
+  b.classList.toggle("bg-surface-container-high", isSel);
+  b.classList.toggle("text-on-surface", isSel);
+  b.classList.toggle("text-on-surface-variant", !isSel);
+});
 
 function getSectionsForSheet(sheet) {
   if (sheet === "hybrid") return HYBRID_SECTIONS;
@@ -1363,6 +1420,21 @@ function getDiffBadge(diff) {
 }
 
 function render() {
+  state.activeSheet = activeSheet;
+  state.activeSectionId = activeSectionId;
+
+  const readerEl = document.getElementById("backend-reader-section");
+  const tableEl = document.getElementById("problem-table-section");
+
+  if (activeSheet === "backend") {
+    readerEl.classList.remove("hidden");
+    tableEl.classList.add("hidden");
+    renderBackendHandbook();
+    return;
+  }
+  readerEl.classList.add("hidden");
+  tableEl.classList.remove("hidden");
+
   const sections = getSectionsForSheet(activeSheet);
   if (activeSectionId !== "all" && !sections.some(s => s.id === activeSectionId)) {
     activeSectionId = sections[0]?.id || "all";
@@ -1562,6 +1634,83 @@ window.toggleDone = function(slug) {
   render();
 };
 
+function renderBackendHandbook() {
+  if (!BACKEND_CHAPTERS.some(c => c.id === activeSectionId)) {
+    activeSectionId = BACKEND_CHAPTERS[0].id;
+    state.activeSectionId = activeSectionId;
+  }
+  const nav = document.getElementById("phase-nav");
+  nav.innerHTML = "";
+  let done = 0;
+  const total = BACKEND_CHAPTERS.length;
+
+  BACKEND_CHAPTERS.forEach(ch => {
+    const isDone = !!state.done[ch.slug];
+    if (isDone) done++;
+    const isActive = ch.id === activeSectionId;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `w-full flex items-center justify-between px-space-sm py-1.5 rounded-lg text-body-sm font-body-sm transition-colors duration-150 ${
+      isActive ? "text-on-surface font-medium bg-surface-container-high" : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+    }`;
+    btn.innerHTML = `
+      <span class="flex items-center gap-space-sm truncate">
+        <span class="material-symbols-outlined ${isActive ? "text-primary" : ""}">${ch.icon}</span>
+        <span class="truncate">${ch.short}</span>
+      </span>
+      ${isDone ? `<span class="material-symbols-outlined text-secondary shrink-0" style="font-size:14px;">check_circle</span>` : ""}
+    `;
+    btn.onclick = () => {
+      activeSectionId = ch.id;
+      saveState();
+      closeMobileNav();
+      render();
+    };
+    nav.appendChild(btn);
+  });
+
+  const pct = Math.round((done / total) * 100);
+  document.getElementById("sidebar-progress-text").textContent = `${done} / ${total} read`;
+  document.getElementById("sidebar-progress-pct").textContent = `${pct}%`;
+  document.getElementById("sidebar-progress-bar").style.width = `${pct}%`;
+  document.getElementById("phase-kicker").textContent = "Backend Handbook";
+  document.getElementById("phase-solved-label").textContent = `${done} of ${total} chapters read`;
+  document.getElementById("phase-pct-label").textContent = `${pct}%`;
+  document.getElementById("phase-progress-bar").style.width = `${pct}%`;
+  document.getElementById("phase-title").textContent = "Backend Engineering from First Principles";
+  document.getElementById("templates-card").classList.add("hidden");
+
+  const idx = BACKEND_CHAPTERS.findIndex(c => c.id === activeSectionId);
+  const ch = BACKEND_CHAPTERS[idx];
+  const note = BACKEND_NOTES[ch.slug];
+  const isDone = !!state.done[ch.slug];
+
+  document.getElementById("reader-chapter-num").textContent = `Chapter ${String(idx + 1).padStart(2, "0")} of ${total}`;
+  document.getElementById("reader-chapter-title").textContent = ch.title;
+  document.getElementById("reader-summary").textContent = note.summary;
+  document.getElementById("reader-points").innerHTML = note.points.map(p => `<li>${p}</li>`).join("");
+  document.getElementById("reader-gotcha").textContent = note.gotcha;
+
+  const doneBtn = document.getElementById("reader-done-btn");
+  doneBtn.className = isDone
+    ? "px-3 py-1.5 rounded-lg border border-secondary bg-secondary/15 text-secondary font-label-lg text-label-lg inline-flex items-center gap-1.5"
+    : "px-3 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg inline-flex items-center gap-1.5";
+  document.getElementById("reader-done-lbl").textContent = isDone ? "Completed" : "Mark Chapter Read";
+  doneBtn.onclick = () => toggleDone(ch.slug);
+
+  const prevBtn = document.getElementById("reader-prev-btn");
+  const nextBtn = document.getElementById("reader-next-btn");
+  prevBtn.disabled = idx === 0;
+  prevBtn.style.opacity = idx === 0 ? "0.4" : "1";
+  prevBtn.onclick = () => { if (idx > 0) { activeSectionId = BACKEND_CHAPTERS[idx - 1].id; saveState(); render(); } };
+  nextBtn.disabled = idx === total - 1;
+  nextBtn.style.opacity = idx === total - 1 ? "0.4" : "1";
+  nextBtn.onclick = () => { if (idx < total - 1) { activeSectionId = BACKEND_CHAPTERS[idx + 1].id; saveState(); render(); } };
+
+  renderActivity();
+  renderLC();
+}
+
 function renderActivity() {
   const today = todayStr();
   const todayCnt = state.activity[today] || 0;
@@ -1574,39 +1723,55 @@ function renderActivity() {
     badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span><span>0 solved today — do 1!</span>`;
   }
 
-  // Calculate streak & active days
   let streak = 0;
   const d = new Date();
-  if ((state.activity[today] || 0) === 0) {
-    d.setDate(d.getDate() - 1);
-  }
+  if ((state.activity[today] || 0) === 0) d.setDate(d.getDate() - 1);
   while (true) {
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    if ((state.activity[key] || 0) > 0) {
-      streak++;
-      d.setDate(d.getDate() - 1);
-    } else break;
+    if ((state.activity[key] || 0) > 0) { streak++; d.setDate(d.getDate() - 1); }
+    else break;
   }
-  const activeDays = Object.values(state.activity).filter(v => v > 0).length;
   document.getElementById("streak-count").textContent = `${streak}d`;
-  document.getElementById("active-days-count").textContent = activeDays;
 
-  // Render 90-day heatmap
-  const heatmap = document.getElementById("activity-heatmap");
+  // Month-wise Calendar
+  const y = calDate.getFullYear();
+  const m = calDate.getMonth();
+  const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  document.getElementById("cal-month-label").textContent = `${monthNames[m]} ${y}`;
+
+  const firstDay = new Date(y, m, 1).getDay();
+  const offset = (firstDay + 6) % 7;
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+  let monthSum = 0;
   const cells = [];
-  for (let i = 89; i >= 0; i--) {
-    const dt = new Date();
-    dt.setDate(dt.getDate() - i);
-    const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-    const c = state.activity[key] || 0;
-    let colorClass = "bg-surface-container-high border border-outline-variant/40";
-    if (c === 1) colorClass = "bg-secondary/35 border border-secondary/40";
-    else if (c === 2 || c === 3) colorClass = "bg-secondary/65 border border-secondary/60";
-    else if (c >= 4) colorClass = "bg-secondary border border-secondary";
-    cells.push(`<div class="w-2.5 h-2.5 rounded-[2px] ${colorClass}" title="${key}: ${c} solved"></div>`);
+  for (let i = 0; i < offset; i++) {
+    cells.push(`<div class="h-7 rounded"></div>`);
   }
-  heatmap.innerHTML = cells.join("");
+  for (let day = 1; day <= daysInMonth; day++) {
+    const key = `${y}-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const c = state.activity[key] || 0;
+    monthSum += c;
+    const isToday = key === today;
+    let bg = "bg-surface-container-lowest text-on-surface-variant border border-outline-variant/40";
+    if (c === 1) bg = "bg-secondary/25 text-on-surface border border-secondary/40";
+    else if (c === 2 || c === 3) bg = "bg-secondary/50 text-on-surface border border-secondary/60";
+    else if (c >= 4) bg = "bg-secondary text-on-secondary font-semibold border border-secondary";
+    const ring = isToday ? "ring-1 ring-primary" : "";
+    cells.push(`<div class="h-7 rounded flex items-center justify-center font-label-sm text-label-sm ${bg} ${ring}" title="${key}: ${c} solved">${day}</div>`);
+  }
+  document.getElementById("active-days-count").textContent = monthSum;
+  document.getElementById("activity-heatmap").innerHTML = cells.join("");
 }
+
+document.getElementById("cal-prev-btn").addEventListener("click", () => {
+  calDate = new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1);
+  renderActivity();
+});
+document.getElementById("cal-next-btn").addEventListener("click", () => {
+  calDate = new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1);
+  renderActivity();
+});
 
 function renderLC() {
   const el = document.getElementById("lc-stats-body");
@@ -1823,7 +1988,10 @@ document.querySelectorAll(".sheet-tab-btn").forEach(btn => {
     btn.classList.add("bg-surface-container-high", "text-on-surface");
     btn.classList.remove("text-on-surface-variant");
     activeSheet = btn.dataset.sheet;
-    activeSectionId = getSectionsForSheet(activeSheet)[0]?.id || "all";
+    activeSectionId = activeSheet === "backend"
+      ? BACKEND_CHAPTERS[0].id
+      : (getSectionsForSheet(activeSheet)[0]?.id || "all");
+    saveState();
     render();
   });
 });
@@ -1945,6 +2113,9 @@ document.getElementById("mobile-close-btn").addEventListener("click", closeMobil
 backdrop.addEventListener("click", closeMobileNav);
 
 render();
+if (state.gistToken && state.gistId) {
+  pullFromGist().then(ok => { if (ok) render(); });
+}
 </script>
 </body>
 </html>

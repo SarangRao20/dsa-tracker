@@ -1084,6 +1084,27 @@ const ALGO_SECTIONS = buildAlgoSections();
 
 const SD_SECTIONS = [
   {
+    id: "sd0", short: "00. Backend Internals", icon: "terminal",
+    title: "System Design 00: Backend & Prod Internals (First Principles)",
+    problems: [
+      ["HTTP Internals: Headers, Status Codes, Keep-Alive", "Easy", "Backend Internals", "Request/response lifecycle from scratch", "#"],
+      ["Routing & Request Lifecycle", "Easy", "Backend Internals", "How requests map to handlers & params", "#"],
+      ["Serialization & Deserialization", "Easy", "Backend Internals", "JSON, Protobuf, wire formats & overhead", "#"],
+      ["Authentication & Authorization (JWT, Sessions, RBAC)", "Medium", "Backend Internals", "Stateless vs stateful auth, token rotation", "#"],
+      ["Validations & Transformations", "Easy", "Backend Internals", "Schema validation at API boundaries", "#"],
+      ["Controllers, Services, Repositories & Middlewares", "Medium", "Backend Internals", "Layered architecture & request context", "#"],
+      ["Complete REST API Design", "Medium", "Backend Internals", "Idempotency, pagination, versioning, status codes", "#"],
+      ["Mastering Databases with Postgres Internals", "Medium", "Backend Internals", "Indexes, ACID, locks, transactions, pooling", "#"],
+      ["Caching Internals & Patterns", "Medium", "Backend Internals", "TTL, invalidation, cache-aside, stampede", "#"],
+      ["Task Queues & Background Jobs", "Medium", "Backend Internals", "Async workers, retries, dead-letter queues", "#"],
+      ["Full-Text Search (Inverted Index / Elasticsearch)", "Medium", "Backend Internals", "Tokenization, inverted index vs SQL LIKE", "#"],
+      ["Error Handling & Fault-Tolerant Systems", "Medium", "Backend Internals", "Timeouts, retries + jitter, circuit breakers", "#"],
+      ["Production-Grade Configuration Management", "Easy", "Backend Internals", "12-factor env configs, secrets, feature flags", "#"],
+      ["Logging, Monitoring & Observability", "Medium", "Backend Internals", "Structured logs, metrics, distributed tracing", "#"],
+      ["Graceful Shutdown in Production", "Medium", "Backend Internals", "SIGTERM, draining in-flight requests, closing pools", "#"]
+    ]
+  },
+  {
     id: "sd1", short: "01. SOLID & Patterns", icon: "architecture",
     title: "System Design 01: SOLID & Design Patterns (LLD)",
     problems: [
@@ -1330,6 +1351,12 @@ function render() {
       if (q && !name.toLowerCase().includes(q) && !algo.toLowerCase().includes(q) && !hint.toLowerCase().includes(q) && !sec.title.toLowerCase().includes(q)) return;
 
       const url = customUrl || `https://leetcode.com/problems/${slug}/`;
+      const titleHtml = url === "#"
+        ? `<span class="font-body-md text-body-md font-medium text-on-surface ${isDone ? "line-through" : ""}">${name}</span>`
+        : `<a class="font-body-md text-body-md font-medium text-on-surface hover:text-primary inline-flex items-center gap-1 ${isDone ? "line-through" : ""}" href="${url}" target="_blank" rel="noopener">
+             <span>${name}</span>
+             <span class="material-symbols-outlined text-on-surface-variant shrink-0" style="font-size: 14px;">open_in_new</span>
+           </a>`;
       rows.push(`
         <div class="problem-row grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-2 md:gap-0 px-space-md py-2.5 bg-background hover:bg-surface-container-high transition-colors duration-150 ${isDone ? "opacity-60" : ""}">
           <div class="md:col-span-1 flex items-center">
@@ -1342,10 +1369,7 @@ function render() {
             </button>
           </div>
           <div class="md:col-span-4 flex items-center gap-1.5 pr-2">
-            <a class="font-body-md text-body-md font-medium text-on-surface hover:text-primary inline-flex items-center gap-1 ${isDone ? "line-through" : ""}" href="${url}" target="_blank" rel="noopener">
-              <span>${name}</span>
-              <span class="material-symbols-outlined text-on-surface-variant shrink-0" style="font-size: 14px;">open_in_new</span>
-            </a>
+            ${titleHtml}
           </div>
           <div class="md:col-span-3 pr-2">
             <span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container-high text-on-surface-variant border border-outline-variant">${algo}</span>

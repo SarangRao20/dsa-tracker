@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="backend-handbook.js"></script>
   <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
@@ -392,10 +393,7 @@
             <div class="font-label-sm text-label-sm text-on-surface-variant uppercase mb-1">1. Core Mental Model (Why It Exists)</div>
             <p class="text-on-surface m-0" id="reader-summary"></p>
           </div>
-          <div>
-            <div class="font-label-sm text-label-sm text-on-surface-variant uppercase mb-2">2. First-Principles Mechanics &amp; Production Patterns</div>
-            <ul class="list-disc pl-5 space-y-2 text-on-surface-variant" id="reader-points"></ul>
-          </div>
+          <div id="reader-sections" class="space-y-space-md"></div>
           <div class="p-space-md rounded-lg bg-tertiary-fixed-dim/10 border border-tertiary-fixed-dim/25">
             <div class="font-label-sm text-label-sm text-tertiary-fixed-dim uppercase mb-1">3. Production Pitfall / Interview Gotcha</div>
             <p class="text-on-surface text-body-md m-0" id="reader-gotcha"></p>
@@ -1133,166 +1131,38 @@ function buildAlgoSections() {
 
 const ALGO_SECTIONS = buildAlgoSections();
 
-const BACKEND_NOTES = {
-  "what-is-a-backend-how-servers-work": {
-    summary: "A backend is a process listening on an open TCP port (80/443) over the internet, serving static assets, dynamic data, or business logic.",
-    points: ["Ports identify processes on a machine; HTTP, WebSockets, and gRPC all ride on top of sockets.", "Stateless request handling lets you scale horizontally behind a load balancer.", "Separation of concerns: client handles UX; backend owns data integrity, auth, and heavy compute."],
-    gotcha: "Never trust client-side state or validation — anything from the browser can be forged with curl."
-  },
-  "understanding-http-for-backend-engineers": {
-    summary: "HTTP is a stateless, text/binary application-layer protocol on TCP defining Request (Method, Path, Headers, Body) and Response (Status, Headers, Body).",
-    points: ["Methods express intent: GET (safe/idempotent), POST (create), PUT (replace), PATCH (partial), DELETE (idempotent).", "Status codes: 2xx success, 3xx redirect, 4xx client fault (400/401/403/404/429), 5xx server fault.", "Keep-Alive reuses TCP connections to avoid repeated 3-way handshakes + TLS overhead."],
-    gotcha: "401 Unauthorized actually means Unauthenticated (who are you?); 403 Forbidden means Unauthorized (no permission)."
-  },
-  "routing-static-dynamic-query-versioning": {
-    summary: "Routing maps (HTTP Method + URL Path) to the exact controller handler.",
-    points: ["Static routes (/api/books) vs Dynamic path params (/api/books/:id) vs Query params (?page=2&limit=20).", "Use path params to identify a specific resource; use query params for filtering, sorting, and pagination.", "Route versioning (/api/v1/products -> /api/v2/products) prevents breaking existing mobile/web clients."],
-    gotcha: "Register static routes before dynamic wildcard routes in routers, or /books/new gets matched as :id='new'."
-  },
-  "serialization-and-deserialization": {
-    summary: "Converting in-memory objects/structs into wire-friendly bytes (JSON, Protobuf) for network transmission and back.",
-    points: ["JSON is human-readable & universal for REST, but verbose and slower to parse.", "Protobuf/gRPC uses binary schemas — smaller payloads, strict contracts, ideal for internal microservices.", "Always handle malformed JSON/payloads gracefully with 400 Bad Request before hitting business logic."],
-    gotcha: "Watch out for floating-point precision, timezone-naive dates, and 64-bit integer truncation in JS/JSON."
-  },
-  "authentication-and-authorization": {
-    summary: "AuthN verifies identity (who you are); AuthZ verifies permissions (what you can access).",
-    points: ["Stateful sessions store session_id in Redis/DB; Stateless JWTs encode claims signed with a secret/private key.", "Short-lived Access Tokens (15m) + Refresh Tokens (7–30d) balance security and UX.", "RBAC (role-based) vs ABAC (attribute/ownership-based: can user A edit user B's resource?)."],
-    gotcha: "Always check resource ownership (IDOR prevention) — not just 'is logged in', but 'does user own this record?'."
-  },
-  "validations-and-transformations": {
-    summary: "Validate early at the API boundary (schema + syntactic + semantic) and normalize inputs before business logic.",
-    points: ["Syntactic validation: types, string length, regex, date formats, email/phone structure.", "Transformations/Normalization: trim whitespace, lowercase emails, add default country codes before DB writes.", "Keep all validation rules in a dedicated layer/schema (e.g. Pydantic/Zod) instead of scattering if-else checks."],
-    gotcha: "Never rely on DB constraint errors alone as validation — return clean 400/422 field errors at the API boundary."
-  },
-  "controllers-services-repositories-middlewares": {
-    summary: "Layered backend architecture separates HTTP transport, business logic, and database queries.",
-    points: ["Middleware: cross-cutting concerns (logging, auth, rate-limit, CORS, request ID) before/after handlers.", "Controller: parses HTTP req, calls Service, formats HTTP response (zero business logic).", "Service: pure business rules; Repository: isolated DB queries; Request Context carries traceId/user across layers."],
-    gotcha: "Leaking HTTP objects (req/res) into Services or SQL queries into Controllers makes unit testing painful."
-  },
-  "complete-rest-api-design": {
-    summary: "Consistent, predictable resource-oriented APIs built for long-term evolution.",
-    points: ["Use nouns for resources (/orders, /users/:id/orders), never verbs (/createOrder).", "Always paginate list endpoints (cursor-based for large/live feeds, offset for small admin tables).", "Support Idempotency-Key headers on POST/payment endpoints so client retries don't double-charge."],
-    gotcha: "Returning unbounded arrays from GET /items will OOM your server in production once data grows."
-  },
-  "mastering-databases-with-postgres": {
-    summary: "Databases persist state across sessions with ACID guarantees, indexing, and concurrency control.",
-    points: ["B-Tree indexes turn O(N) full table scans into O(log N) lookups; inspect slow queries with EXPLAIN ANALYZE.", "ACID & Isolation levels (Read Committed, Repeatable Read, Serializable) + MVCC prevent dirty/lost reads.", "Use Connection Pooling (e.g. PgBouncer) because opening raw Postgres connections is expensive."],
-    gotcha: "Missing indexes on foreign keys or WHERE/JOIN columns is the #1 cause of sudden prod DB CPU spikes."
-  },
-  "caching-internals-and-patterns": {
-    summary: "Keep hot read data in fast in-memory stores (Redis) to cut latency from ~50ms to ~1-2ms and protect DBs.",
-    points: ["Cache-Aside (Lazy): read cache -> miss -> read DB -> populate cache. Write-Through: write cache + DB together.", "Always set TTLs + eviction policies (LRU/LFU) so memory doesn't fill with stale keys.", "Guard against Cache Stampede (thundering herd) using mutex locks or probabilistic early expiration."],
-    gotcha: "Never store per-server in-memory cache for shared mutable state when running multiple backend instances."
-  },
-  "task-queues-and-background-jobs": {
-    summary: "Offload slow or non-critical work (emails, video transcoding, PDFs, webhooks) outside the HTTP request-response cycle.",
-    points: ["API enqueues job to Redis/RabbitMQ/SQS and returns 202 Accepted immediately.", "Workers pull jobs, execute with exponential backoff retries, and move poison pills to a Dead Letter Queue (DLQ).", "Design job handlers to be idempotent because queues guarantee at-least-once delivery."],
-    gotcha: "Synchronous heavy work inside HTTP handlers ties up worker threads and causes 504 Gateway Timeouts."
-  },
-  "full-text-search-using-elasticsearch": {
-    summary: "SQL LIKE '%term%' forces full table scans; Inverted Indexes map tokens -> document IDs for millisecond search.",
-    points: ["Analyzers tokenize text, lowercase, remove stop words, and stem ('running' -> 'run').", "Sync DB writes to Elasticsearch asynchronously via CDC/queues (eventual consistency).", "Supports fuzzy matching, typo tolerance, relevance scoring (BM25), and faceted aggregations."],
-    gotcha: "Never use Elasticsearch as your primary source of truth — keep Postgres as primary and ES as a read index."
-  },
-  "error-handling-fault-tolerant-systems": {
-    summary: "Assume networks, DBs, and third-party APIs will fail; design systems to degrade gracefully.",
-    points: ["Distinguish operational errors (bad input, timeout) from programmer bugs (null deref, crash & alert).", "Use strict timeouts on every external call, retries with Exponential Backoff + Jitter, and Circuit Breakers.", "Never leak stack traces or internal DB errors to clients in prod — log full context internally, return safe error codes."],
-    gotcha: "Retrying without jitter or without checking idempotency amplifies outages (retry storm)."
-  },
-  "production-grade-configuration-management": {
-    summary: "Config is your app's DNA — separate code from environment-specific settings (dev, staging, prod).",
-    points: ["Load config from environment variables / secret managers, never hardcode DB URLs or API keys in Git.", "Validate all required env vars at startup (fail fast if a secret is missing).", "Use feature flags to decouple code deployment from feature release and allow instant rollbacks."],
-    gotcha: "Silent fallback defaults for prod secrets (like JWT_SECRET || 'dev') are critical security vulnerabilities."
-  },
-  "logging-monitoring-and-observability": {
-    summary: "Logs tell what happened, Metrics tell how the system is behaving, Traces follow a request across services.",
-    points: ["Use structured JSON logs with log levels (INFO, WARN, ERROR) and attach a correlation/requestId to every log.", "Track RED metrics (Rate, Errors, Duration — p50/p95/p99 latency) and set alerts on SLO breaches.", "Distributed tracing (OpenTelemetry) pinpoints which downstream hop caused a latency spike."],
-    gotcha: "Never log PII, passwords, or Authorization headers; watch out for high-cardinality metric labels."
-  },
-  "graceful-shutdown": {
-    summary: "Zero-downtime deployments require draining active requests and closing DB/queue connections cleanly on SIGTERM.",
-    points: ["OS/Orchestrator sends SIGTERM (not SIGKILL) when stopping a container/process (Ctrl+C sends SIGINT).", "On SIGTERM: stop accepting new requests, mark healthcheck unhealthy, finish in-flight HTTP/payment requests.", "Close DB pools, flush log buffers, and exit(0) before the grace-period timeout kills the process."],
-    gotcha: "Killing a server mid-transaction leaves half-written state, dropped payments, and leaked DB connections."
-  },
-  "backend-security-everything-you-need": {
-    summary: "Security is defense-in-depth across input, auth, storage, transport, and dependencies.",
-    points: ["Prevent SQL Injection via parameterized queries/ORMs; hash passwords with bcrypt/Argon2 + unique salt (beats rainbow tables).", "Verify JWT signatures server-side; enforce strict CORS, HTTPS/TLS, security headers, and rate limiting.", "Test authorization edge cases: User A must never read/modify User B's resources (IDOR) or escalate roles."],
-    gotcha: "Encoding (Base64/JWT payload) is NOT encryption — anyone can decode a JWT payload without the secret."
-  },
-  "backend-scaling-performance-engineering": {
-    summary: "Scale by removing single-server state, caching aggressively, pushing static assets to CDNs, and offloading writes.",
-    points: ["Vertical scaling hits hardware limits; Horizontal scaling requires stateless servers (externalize sessions/files/cache).", "CDNs cache static & edge content 2-5ms away from users instead of hitting origin servers 100ms+ away.", "Use read replicas, connection pooling, async queues, and autoscaling on CPU/memory thresholds."],
-    gotcha: "Adding more app servers without scaling or pooling the DB just moves the bottleneck to Postgres."
-  },
-  "concurrency-parallelism-io-vs-cpu": {
-    summary: "Concurrency is dealing with many tasks at once (interleaving I/O); Parallelism is executing multiple tasks simultaneously on multi-core CPUs.",
-    points: ["I/O-bound work (DB, HTTP, disk) scales great with async/event loops (Node/asyncio) or lightweight threads.", "CPU-bound work (video encoding, ML, crypto) blocks event loops — offload to worker processes/queues.", "Python GIL allows only 1 thread to run Python bytecode at a time; use multiprocessing for CPU-bound work."],
-    gotcha: "Running heavy synchronous CPU loops inside an async event loop freezes all concurrent users."
-  },
-  "object-storage-s3-internals": {
-    summary: "Store unstructured blobs (images, videos, PDFs, backups) in Object Storage (S3/GCS), never on local server disk or in SQL.",
-    points: ["Use Pre-signed URLs so clients upload/download directly from S3 without proxying bytes through your backend.", "Objects are immutable, addressed by bucket + key + metadata, and replicated for 99.999999999% durability.", "Serve public/media objects through a CDN in front of S3 with lifecycle rules to archive cold data."],
-    gotcha: "Saving uploads to local container disk breaks horizontal scaling and loses files on every redeploy."
-  },
-  "real-time-backends-websockets-sse": {
-    summary: "Choose the right push mechanism based on directionality and scale.",
-    points: ["Short/Long Polling: simple HTTP fallback; SSE (Server-Sent Events): lightweight 1-way server->client stream over HTTP.", "WebSockets: full-duplex persistent TCP connection for chat, live collaboration, gaming, and tickers.", "Scaling WebSockets requires sticky sessions or a Redis Pub/Sub / Kafka fanout layer across nodes."],
-    gotcha: "Stateful WebSocket connections consume file descriptors & RAM — enforce heartbeats and connection limits."
-  },
-  "testing-for-backend-engineers": {
-    summary: "Testing pyramid balances fast isolated unit tests, real-DB integration tests, and critical-path E2E tests.",
-    points: ["Unit tests: test pure business logic fast by mocking external APIs/repos.", "Integration tests: run against real Postgres/Redis (e.g. Testcontainers) to catch SQL/migration bugs.", "Test failure modes (timeouts, 4xx/5xx, authz boundaries), not just the happy path."],
-    gotcha: "100% unit test coverage with heavy mocking can still break in prod if SQL queries or serialization fail."
-  },
-  "the-twelve-factor-app": {
-    summary: "12 battle-tested principles for building cloud-native, portable, horizontally scalable backend services.",
-    points: ["Single codebase in Git; explicit dependencies; config in env vars; backing services as attached resources.", "Strict separation of build/release/run; stateless processes; port binding; disposability (fast start + graceful shutdown).", "Keep dev/prod parity and treat logs as event streams written to stdout."],
-    gotcha: "Storing local state or relying on cron/files tied to one VM violates disposability and breaks autoscaling."
-  },
-  "openapi-universal-contract": {
-    summary: "OpenAPI (Swagger) defines a language-agnostic, machine-readable contract for REST endpoints, schemas, and auth.",
-    points: ["Single source of truth for frontend, mobile, and backend teams — eliminates integration guesswork.", "Enables auto-generated interactive docs, request/response validation, mock servers, and typed client SDKs."],
-    gotcha: "Hand-written docs go stale immediately — generate OpenAPI specs directly from code/schemas (e.g. FastAPI)."
-  },
-  "webhooks-how-the-server-calls-you": {
-    summary: "Webhooks are reverse APIs — event-driven HTTP POST callbacks from a provider (Stripe, GitHub) to your endpoint.",
-    points: ["Always verify webhook signatures (HMAC-SHA256) using the raw request body to prevent spoofed events.", "Acknowledge with 200 OK quickly and push processing to a background queue so providers don't time out.", "Handle duplicate deliveries idempotently using the provider's event_id."],
-    gotcha: "Processing slow DB logic synchronously inside a webhook handler causes timeouts and repeated duplicate retries."
-  },
-  "devops-for-backend-engineers": {
-    summary: "How code safely goes from laptop to production: containers, CI/CD, reverse proxies, and zero-downtime rollouts.",
-    points: ["Docker packages app + runtime reproducibly; CI runs lint/tests/builds on every PR.", "CD deploys via Rolling, Blue-Green, or Canary rollouts behind health checks (/healthz, /readyz).", "Nginx/Caddy/ALB handles TLS termination, compression, and reverse proxying to app ports."],
-    gotcha: "Never confuse liveness (/healthz: is process alive?) with readiness (/readyz: is DB connected & ready for traffic?)."
-  }
-};
-
 const BACKEND_CHAPTERS = [
-  { id: "bk01", short: "01. Backend & Servers", icon: "dns", title: "What is a Backend & How Servers Work", slug: "what-is-a-backend-how-servers-work" },
-  { id: "bk02", short: "02. HTTP Internals", icon: "http", title: "Understanding HTTP for Backend Engineers", slug: "understanding-http-for-backend-engineers" },
-  { id: "bk03", short: "03. Routing", icon: "alt_route", title: "Routing: Static, Dynamic, Query & Versioning", slug: "routing-static-dynamic-query-versioning" },
-  { id: "bk04", short: "04. Serialization", icon: "data_object", title: "Serialization and Deserialization", slug: "serialization-and-deserialization" },
-  { id: "bk05", short: "05. Auth & AuthZ", icon: "lock", title: "Authentication and Authorization", slug: "authentication-and-authorization" },
-  { id: "bk06", short: "06. Validation", icon: "verified", title: "Validations and Transformations", slug: "validations-and-transformations" },
-  { id: "bk07", short: "07. Layered Arch", icon: "layers", title: "Controllers, Services, Repositories & Middlewares", slug: "controllers-services-repositories-middlewares" },
-  { id: "bk08", short: "08. REST API Design", icon: "api", title: "Complete REST API Design", slug: "complete-rest-api-design" },
-  { id: "bk09", short: "09. Postgres Internals", icon: "storage", title: "Mastering Databases with Postgres", slug: "mastering-databases-with-postgres" },
-  { id: "bk10", short: "10. Caching", icon: "bolt", title: "Caching Internals and Patterns", slug: "caching-internals-and-patterns" },
-  { id: "bk11", short: "11. Task Queues", icon: "queue", title: "Task Queues and Background Jobs", slug: "task-queues-and-background-jobs" },
-  { id: "bk12", short: "12. Full-Text Search", icon: "search", title: "Full-Text Search using Elasticsearch", slug: "full-text-search-using-elasticsearch" },
-  { id: "bk13", short: "13. Fault Tolerance", icon: "shield", title: "Error Handling & Fault Tolerant Systems", slug: "error-handling-fault-tolerant-systems" },
-  { id: "bk14", short: "14. Config Mgmt", icon: "tune", title: "Production-Grade Configuration Management", slug: "production-grade-configuration-management" },
-  { id: "bk15", short: "15. Observability", icon: "monitoring", title: "Logging, Monitoring and Observability", slug: "logging-monitoring-and-observability" },
-  { id: "bk16", short: "16. Graceful Shutdown", icon: "power_settings_new", title: "Graceful Shutdown", slug: "graceful-shutdown" },
-  { id: "bk17", short: "17. Backend Security", icon: "security", title: "Backend Security: Everything You Need", slug: "backend-security-everything-you-need" },
-  { id: "bk18", short: "18. Scaling & Perf", icon: "trending_up", title: "Backend Scaling & Performance Engineering", slug: "backend-scaling-performance-engineering" },
-  { id: "bk19", short: "19. IO vs CPU", icon: "memory", title: "Concurrency & Parallelism: IO vs CPU", slug: "concurrency-parallelism-io-vs-cpu" },
-  { id: "bk20", short: "20. Object Storage", icon: "cloud_upload", title: "Object Storage (S3 Internals)", slug: "object-storage-s3-internals" },
-  { id: "bk21", short: "21. Real-Time", icon: "sync_alt", title: "Real-Time Backends (WebSockets & SSE)", slug: "real-time-backends-websockets-sse" },
-  { id: "bk22", short: "22. Testing", icon: "science", title: "Testing for Backend Engineers", slug: "testing-for-backend-engineers" },
-  { id: "bk23", short: "23. 12-Factor App", icon: "checklist", title: "The Twelve-Factor App", slug: "the-twelve-factor-app" },
-  { id: "bk24", short: "24. OpenAPI", icon: "description", title: "OpenAPI: Universal Contract", slug: "openapi-universal-contract" },
-  { id: "bk25", short: "25. Webhooks", icon: "webhook", title: "Webhooks: How the Server Calls You", slug: "webhooks-how-the-server-calls-you" },
-  { id: "bk26", short: "26. DevOps", icon: "deployed_code", title: "DevOps for Backend Engineers", slug: "devops-for-backend-engineers" }
+  { id: "bk01", short: "01. Roadmap", icon: "map", title: "1. Roadmap for Backend from First Principles", slug: "roadmap-for-backend-from-first-principles" },
+  { id: "bk02", short: "02. Mindset", icon: "explore", title: "2. Walk the Path of a True Backend Engineer", slug: "walk-the-path-of-a-true-backend-engineer" },
+  { id: "bk03", short: "03. Backend & Servers", icon: "dns", title: "3. What is a Backend & How Servers Work", slug: "what-is-a-backend-how-servers-work" },
+  { id: "bk04", short: "04. First Principles", icon: "psychology", title: "4. Benefits of Learning from First Principles", slug: "benefits-of-first-principles" },
+  { id: "bk05", short: "05. HTTP Internals", icon: "http", title: "5. Understanding HTTP for Backend Engineers", slug: "understanding-http-for-backend-engineers" },
+  { id: "bk06", short: "06. Routing", icon: "alt_route", title: "6. Routing: Static, Dynamic, Query & Versioning", slug: "routing-static-dynamic-query-versioning" },
+  { id: "bk07", short: "07. Serialization", icon: "data_object", title: "7. Serialization and Deserialization", slug: "serialization-and-deserialization" },
+  { id: "bk08", short: "08. Auth & AuthZ", icon: "lock", title: "8. Authentication and Authorization", slug: "authentication-and-authorization" },
+  { id: "bk09", short: "09. Validation", icon: "verified", title: "9. Validations and Transformations", slug: "validations-and-transformations" },
+  { id: "bk10", short: "10. Layered Arch", icon: "layers", title: "10. Controllers, Services, Repositories & Middlewares", slug: "controllers-services-repositories-middlewares" },
+  { id: "bk11", short: "11. REST API Design", icon: "api", title: "11. Complete REST API Design", slug: "complete-rest-api-design" },
+  { id: "bk12", short: "12. Postgres Internals", icon: "storage", title: "12. Mastering Databases with Postgres", slug: "mastering-databases-with-postgres" },
+  { id: "bk13", short: "13. Caching", icon: "bolt", title: "13. Caching Internals and Patterns", slug: "caching-internals-and-patterns" },
+  { id: "bk14", short: "14. Task Queues", icon: "queue", title: "14. Task Queues and Background Jobs", slug: "task-queues-and-background-jobs" },
+  { id: "bk15", short: "15. Full-Text Search", icon: "search", title: "15. Full-Text Search using Elasticsearch", slug: "full-text-search-using-elasticsearch" },
+  { id: "bk16", short: "16. Fault Tolerance", icon: "shield", title: "16. Error Handling & Fault Tolerant Systems", slug: "error-handling-fault-tolerant-systems" },
+  { id: "bk17", short: "17. Config Mgmt", icon: "tune", title: "17. Production-Grade Configuration Management", slug: "production-grade-configuration-management" },
+  { id: "bk18", short: "18. Observability", icon: "monitoring", title: "18. Logging, Monitoring and Observability", slug: "logging-monitoring-and-observability" },
+  { id: "bk19", short: "19. Graceful Shutdown", icon: "power_settings_new", title: "19. Graceful Shutdown", slug: "graceful-shutdown" },
+  { id: "bk20", short: "20. Backend Security", icon: "security", title: "20. Backend Security: Everything You Need", slug: "backend-security-everything-you-need" },
+  { id: "bk21", short: "21.1. Scaling Pt-1", icon: "speed", title: "21.1. Backend Scaling & Performance: Part 1", slug: "backend-scaling-performance-part-1" },
+  { id: "bk22", short: "21.2. Scaling Pt-2", icon: "trending_up", title: "21.2. Backend Scaling & Performance: Part 2", slug: "backend-scaling-and-performance-engineering" },
+  { id: "bk23", short: "22. IO vs CPU", icon: "memory", title: "22. Concurrency & Parallelism: IO vs CPU", slug: "concurrency-and-parallelism-io-vs-cpu" },
+  { id: "bk24", short: "23. Object Storage-1", icon: "cloud_upload", title: "23. Object Storage (S3 Internals): Part 1", slug: "object-storage-s3-internals" },
+  { id: "bk25", short: "24. Object Storage-2", icon: "cloud_done", title: "24. Object Storage (CDN & Multipart): Part 2", slug: "object-storage-s3-part-2" },
+  { id: "bk26", short: "25. Real-Time", icon: "sync_alt", title: "25. Real-Time Backends (WebSockets & SSE)", slug: "real-time-backends-websockets-sse" },
+  { id: "bk27", short: "26. Testing", icon: "science", title: "26. Testing for Backend Engineers", slug: "testing-for-backend-engineers" },
+  { id: "bk28", short: "27. 12-Factor App", icon: "checklist", title: "27. The Twelve-Factor App", slug: "the-twelve-factor-app" },
+  { id: "bk29", short: "28. OpenAPI", icon: "description", title: "28. OpenAPI: Universal Contract", slug: "openapi-universal-contract" },
+  { id: "bk30", short: "29. Webhooks", icon: "webhook", title: "29. Webhooks: How the Server Calls You", slug: "webhooks-how-the-server-calls-you" },
+  { id: "bk31", short: "30. DevOps", icon: "deployed_code", title: "30. DevOps for Backend Engineers", slug: "devops-for-backend-engineers" }
 ];
 
 const SD_SECTIONS = [
@@ -1682,13 +1552,20 @@ function renderBackendHandbook() {
 
   const idx = BACKEND_CHAPTERS.findIndex(c => c.id === activeSectionId);
   const ch = BACKEND_CHAPTERS[idx];
-  const note = BACKEND_NOTES[ch.slug];
+  const note = (window.BACKEND_HANDBOOK || {})[ch.slug] || { summary: "", sections: [], gotcha: "" };
   const isDone = !!state.done[ch.slug];
 
-  document.getElementById("reader-chapter-num").textContent = `Chapter ${String(idx + 1).padStart(2, "0")} of ${total}`;
+  document.getElementById("reader-chapter-num").textContent = `Video ${String(idx + 1).padStart(2, "0")} of ${total}`;
   document.getElementById("reader-chapter-title").textContent = ch.title;
   document.getElementById("reader-summary").textContent = note.summary;
-  document.getElementById("reader-points").innerHTML = note.points.map(p => `<li>${p}</li>`).join("");
+  document.getElementById("reader-sections").innerHTML = (note.sections || []).map(sec => `
+    <div class="space-y-2">
+      <h3 class="font-headline-sm text-headline-sm text-on-surface">${sec.heading}</h3>
+      ${sec.body ? `<p class="text-body-md text-on-surface-variant m-0">${sec.body}</p>` : ""}
+      ${sec.bullets ? `<ul class="list-disc pl-5 space-y-1.5 text-body-md text-on-surface-variant">${sec.bullets.map(b => `<li>${b}</li>`).join("")}</ul>` : ""}
+      ${sec.code ? `<pre class="p-space-md rounded-lg bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-surface overflow-x-auto leading-relaxed">${sec.code.replace(/</g, "&lt;")}</pre>` : ""}
+    </div>
+  `).join("");
   document.getElementById("reader-gotcha").textContent = note.gotcha;
 
   const doneBtn = document.getElementById("reader-done-btn");
@@ -1860,9 +1737,32 @@ function updateGistLabel(text) {
 }
 if (state.gistToken && state.gistId) updateGistLabel("On");
 
+async function findExistingGist() {
+  if (!state.gistToken) return null;
+  try {
+    const res = await fetch("https://api.github.com/gists?per_page=100", {
+      headers: { Authorization: `Bearer ${state.gistToken}`, Accept: "application/vnd.github+json" }
+    });
+    if (!res.ok) return null;
+    const list = await res.json();
+    const match = list.find(g => g.files && g.files["dsa-progress.json"])
+      || list.find(g => g.description === "DSA Tracker Progress Backup");
+    return match ? match.id : null;
+  } catch {
+    return null;
+  }
+}
+
 async function pushToGist() {
   if (!state.gistToken) return;
   updateGistLabel("Syncing...");
+  if (!state.gistId) {
+    const foundId = await findExistingGist();
+    if (foundId) {
+      state.gistId = foundId;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+  }
   const payload = {
     description: "DSA Tracker Progress Backup",
     public: false,
@@ -1901,7 +1801,12 @@ async function pushToGist() {
 }
 
 async function pullFromGist() {
-  if (!state.gistToken || !state.gistId) return false;
+  if (!state.gistToken) return false;
+  if (!state.gistId) {
+    const foundId = await findExistingGist();
+    if (!foundId) return false;
+    state.gistId = foundId;
+  }
   try {
     const res = await fetch(`https://api.github.com/gists/${state.gistId}`, {
       headers: { Authorization: `Bearer ${state.gistToken}`, Accept: "application/vnd.github+json" }
@@ -1933,7 +1838,7 @@ saveState = function() {
 };
 
 document.getElementById("gist-sync-btn").addEventListener("click", async () => {
-  const token = prompt("Enter a GitHub Personal Access Token (with ONLY 'gist' scope) to auto-sync to a Private Gist.\nLeave empty to disable:", state.gistToken || "");
+  const token = prompt("Enter a GitHub Personal Access Token (ONLY 'gist' scope).\nLeave empty to disable Cloud Sync:", state.gistToken || "");
   if (token === null) return;
   state.gistToken = token.trim();
   if (!state.gistToken) {
@@ -1942,15 +1847,16 @@ document.getElementById("gist-sync-btn").addEventListener("click", async () => {
     updateGistLabel("Off");
     return;
   }
-  const existingId = prompt("Optional: Paste existing Gist ID to restore from another device (or leave blank to create a new Private Gist):", state.gistId || "");
-  if (existingId !== null && existingId.trim()) {
-    state.gistId = existingId.trim();
+  updateGistLabel("Connecting...");
+  const foundId = state.gistId || await findExistingGist();
+  if (foundId) {
+    state.gistId = foundId;
     const ok = await pullFromGist();
     if (ok) render();
   }
   await pushToGist();
   if (state.gistId) {
-    alert(`Cloud Sync enabled! Save your Gist ID for restoring on other devices:\n\n${state.gistId}`);
+    alert(`Cloud Sync active using single Private Gist:\n${state.gistId}`);
   }
 });
 

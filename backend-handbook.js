@@ -329,25 +329,33 @@ window.BACKEND_HANDBOOK = {
     gotcha: "Every index speeds up reads but slows down INSERT/UPDATE/DELETE (all indexes must be updated). Never blindly index every column."
   },
   "caching-internals-and-patterns": {
-    summary: "Caching stores frequently read or expensive-to-compute data in fast RAM (Redis/Memcached) to drop latency from ~50ms (disk/DB) to ~1ms and shield your database from traffic spikes.",
+    summary: "Caching stores frequently read or expensive-to-compute data in fast RAM (Redis/Memcached) to drop latency from ~50ms (disk/DB) to ~1ms and shield your database from traffic spikes. Two types: Client-side caching (HTTP Cache-Control/ETag in browser) and Server-side caching (Redis/CDN).",
+    diagram: `<svg viewBox="0 0 740 130" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="25" width="120" height="75" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="35" y="65" fill="#e5e1e4">APP</text>
+      <path d="M130 45 L280 45" stroke="#4edea3" stroke-width="1.5"/><text x="145" y="38" fill="#4edea3">1. GET key (1ms)</text>
+      <rect x="282" y="18" width="160" height="55" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="302" y="42" fill="#4edea3" font-weight="700">REDIS (RAM)</text><text x="302" y="58" fill="#c4c7c9">TTL + LRU/LFU</text>
+      <path d="M130 85 L540 85" stroke="#ffb95f" stroke-width="1.5"/><text x="160" y="102" fill="#ffb95f">2. On Miss: Acquire Mutex -&gt; Query DB -&gt; SET key TTL</text>
+      <rect x="542" y="55" width="180" height="55" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="580" y="86" fill="#ffb95f">POSTGRES (Disk)</text>
+    </svg>`,
     sections: [
       {
-        heading: "1. Core Caching Patterns",
+        heading: "1. Core Caching Patterns (Pros & Cons)",
         bullets: [
-          "Cache-Aside (Lazy Loading): App checks Redis -> Hit? Return. Miss? Query DB -> Write to Redis with TTL -> Return.",
-          "Write-Through: App writes to Cache and DB synchronously. Always fresh, higher write latency.",
-          "Write-Behind (Write-Back): App writes to Cache immediately and flushes to DB asynchronously. Fast writes, risk of data loss if cache crashes."
+          "Cache-Aside (Lazy Loading): App checks Redis -> Hit? Return. Miss? Query DB -> Write to Redis with TTL -> Return. Pros: Only requested data is cached; Redis crash doesn't lose writes. Cons: First request is slow (cache miss); data can go stale until TTL expires.",
+          "Write-Through: App writes to Cache and DB together synchronously. Pros: Cache is never stale. Cons: Higher write latency & caches data that may never be read.",
+          "Write-Behind (Write-Back): App writes to Cache immediately and flushes to DB asynchronously in batches. Pros: Blazing fast writes. Cons: Risk of data loss if Redis crashes before flushing."
         ]
       },
       {
-        heading: "2. Eviction Policies & Stampede Protection",
+        heading: "2. Eviction Policies, Invalidation & Stampede Protection",
         bullets: [
-          "Always set a TTL (Time-To-Live) and an eviction policy (LRU = Least Recently Used, LFU = Least Frequently Used).",
-          "Cache Stampede (Thundering Herd): When a hot key expires, 1,000 concurrent requests miss Redis and hammer the DB simultaneously. Fix with a distributed mutex lock or background refresh before expiry."
+          "Eviction Policies (when RAM is full): LRU (Least Recently Used — best general default), LFU (Least Frequently Used — keeps viral hot keys), TTL (auto-expire stale keys).",
+          "Cache Stampede (Thundering Herd): When a hot key expires, 1,000 concurrent requests miss Redis and hammer Postgres simultaneously. Fix with a distributed mutex lock (only 1 request queries DB while others wait) or probabilistic early refresh.",
+          "Cache Penetration: Attackers query non-existent IDs (id=-1) that miss both Redis and DB every time. Fix by caching null/empty markers with a short TTL (e.g. 30s) or using a Bloom Filter."
         ]
       }
     ],
-    gotcha: "Two hardest things in CS: cache invalidation and naming things. Never store mutable shared state in local server RAM when running multiple backend instances — externalize it to Redis."
+    gotcha: "Never store mutable shared cache in local Node/Python server RAM when running multiple instances — Instance A invalidates its local cache while Instance B serves stale data. Always externalize to Redis."
   },
   "task-queues-and-background-jobs": {
     summary: "A background job is any work executed outside the HTTP request-response cycle so the user gets an instant response while heavy/flaky work runs reliably in workers.",
@@ -440,17 +448,28 @@ window.BACKEND_HANDBOOK = {
     gotcha: "Never log passwords, tokens, credit cards, or PII. Also avoid putting unbounded values (like userId) into metric labels — it causes cardinality explosions in Prometheus."
   },
   "graceful-shutdown": {
-    summary: "When deploying new code or scaling down containers, killing your server abruptly mid-request corrupts payments and drops users. Graceful shutdown drains active work cleanly.",
+    summary: "Picture this: your user is mid-way through a critical payment transaction, and someone pushes a deployment to production so your server needs to restart. Even with zero-downtime deployments, if your old process dies abruptly without graceful shutdown, in-flight requests and DB transactions get corrupted.",
+    diagram: `<svg viewBox="0 0 740 120" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="25" width="135" height="65" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="26" y="52" fill="#ffb95f" font-weight="700">1. SIGTERM</text><text x="26" y="70" fill="#c4c7c9">K8s / PM2</text>
+      <path d="M145 57 L175 57" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="178" y="25" width="175" height="65" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="192" y="52" fill="#e5e1e4">2. Stop New Traffic</text><text x="192" y="70" fill="#c4c7c9">/readyz -&gt; 503</text>
+      <path d="M353 57 L383 57" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="386" y="25" width="165" height="65" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="400" y="52" fill="#4edea3">3. Drain In-Flight</text><text x="400" y="70" fill="#c4c7c9">commit/rollback txns</text>
+      <path d="M551 57 L581 57" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="584" y="25" width="145" height="65" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="598" y="52" fill="#4edea3">4. Cleanup &amp; Exit</text><text x="598" y="70" fill="#c4c7c9">close DB/files -&gt; 0</text>
+    </svg>`,
     sections: [
       {
-        heading: "1. OS Signals & The Shutdown Sequence",
-        body: "Kubernetes/Docker/PM2 sends SIGTERM before a deployment (Ctrl+C sends SIGINT). If your app ignores SIGTERM, after ~30s the OS sends SIGKILL (instant uncatchable death).",
+        heading: "1. OS Signals: SIGINT vs SIGTERM vs SIGKILL",
         bullets: [
-          "1. Listen for SIGTERM.",
-          "2. Stop accepting new HTTP connections (and fail /readyz healthchecks so the Load Balancer stops routing traffic).",
-          "3. Wait for all in-flight HTTP requests and DB transactions to finish.",
-          "4. Close DB connection pools, Redis clients, and flush log buffers, then exit(0)."
+          "SIGINT: Sent when a developer presses Ctrl+C in the terminal.",
+          "SIGTERM: Sent programmatically by Kubernetes, Docker, or PM2 before stopping a container/process. Your app CAN catch this signal and clean up.",
+          "SIGKILL: Uncatchable instant process termination if your app ignores SIGTERM past the grace period (~30s)."
         ]
+      },
+      {
+        heading: "2. Resource Cleanup (Not Just HTTP)",
+        body: "Remember that a Database is also a backend! If your app holds open DB transactions, file handles, or network sockets when killed, transactions remain uncommitted — causing deadlocks or data corruption. Always close DB pools, Redis connections, file handles, and flush log buffers before exiting."
       }
     ],
     gotcha: "Never leave uncommitted DB transactions hanging during shutdown — rollback or complete them cleanly before closing the pool."
@@ -499,25 +518,43 @@ window.BACKEND_HANDBOOK = {
     gotcha: "Adding 10 app servers to fix an unindexed Postgres query only makes your database crash 10x faster."
   },
   "backend-scaling-and-performance-engineering": {
-    summary: "Scaling is handling 10x–100x traffic without latency spikes or crashes by eliminating single-machine bottlenecks.",
+    summary: "Horizontal scaling means running N identical servers behind a Load Balancer. The #1 rule of horizontal scaling: EXTERNALIZE ALL STATE. Never keep caches, uploaded files, or session data on a single server's local RAM or disk.",
+    diagram: `<svg viewBox="0 0 740 140" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="40" width="95" height="55" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="26" y="72" fill="#e5e1e4">Users</text>
+      <path d="M105 67 L135 67" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="138" y="40" width="115" height="55" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="152" y="64" fill="#ffb95f">CDN / ALB</text><text x="152" y="80" fill="#c4c7c9">2ms static</text>
+      <path d="M253 67 L290 67" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="293" y="15" width="165" height="105" rx="6" fill="#1c1b1d" stroke="#4edea3"/>
+      <text x="310" y="38" fill="#4edea3" font-weight="700">Stateless Fleet</text>
+      <text x="310" y="58" fill="#e5e1e4">[App 1] [App 2]</text>
+      <text x="310" y="76" fill="#c4c7c9">Autoscaled at</text>
+      <text x="310" y="94" fill="#c4c7c9">70% CPU / RAM</text>
+      <path d="M458 67 L495 67" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="498" y="15" width="225" height="105" rx="6" fill="#1c1b1d" stroke="#444749"/>
+      <text x="515" y="38" fill="#ffb95f" font-weight="700">Externalized State</text>
+      <text x="515" y="58" fill="#e5e1e4">Redis (Sessions/Cache)</text>
+      <text x="515" y="76" fill="#c4c7c9">S3 (Files) + Queue (Jobs)</text>
+      <text x="515" y="94" fill="#c4c7c9">Postgres Primary + Replicas</text>
+    </svg>`,
     sections: [
       {
-        heading: "1. Vertical vs Horizontal Scaling",
+        heading: "1. Statelessness, CDNs & Background Offloading",
         bullets: [
-          "Vertical (Scale Up): Bigger CPU/RAM on one box. Simple, but hits hardware ceilings and creates a Single Point of Failure.",
-          "Horizontal (Scale Out): Run N identical stateless app instances behind a Load Balancer. Requires externalizing ALL state (sessions -> Redis, files -> S3, jobs -> Queue)."
+          "Externalize State: If Server 1 stores sessions or uploaded files locally, User A's next request routed to Server 2 will fail. Move sessions/cache -> Redis, files -> S3, heavy work -> Queues.",
+          "CDN Latency Win: Serving assets/edge responses from a CDN drops latency from ~100ms (origin server) to 2–3ms — huge at high QPS.",
+          "Async Upload UX: Like YouTube video uploads — once bytes finish uploading to S3, the user can close the tab while background workers transcode."
         ]
       },
       {
-        heading: "2. High-Leverage Performance Wins",
+        heading: "2. Autoscaling & Solving Over/Under-Provisioning",
         bullets: [
-          "CDN: Serve static assets & cacheable responses from edge PoPs (~2ms instead of 120ms origin round-trip).",
-          "Read Replicas: Route heavy read queries to Postgres read replicas while writes go to the primary.",
-          "Autoscaling: Scale instances automatically on CPU/memory/queue-depth thresholds instead of over-provisioning 24/7."
+          "Under-provisioning crashes servers during spikes; Over-provisioning wastes cloud money 24/7.",
+          "Autoscaling: When existing instances hit e.g. 70% memory/CPU usage, spin up a 3rd instance so load drops to ~40% each; scale back down at night.",
+          "Read Replicas & Batching: Route read queries to Postgres read replicas and process bulk datasets in batches to avoid memory leaks."
         ]
       }
     ],
-    gotcha: "Scaling your Node/Python app servers from 2 to 50 without pooling or scaling your database just moves the bottleneck and DDoSes your own DB."
+    gotcha: "Scaling your app servers from 2 to 50 without pooling or scaling your database just moves the bottleneck and DDoSes your own DB."
   },
   "concurrency-and-parallelism-io-vs-cpu": {
     summary: "Concurrency is structuring a program to handle many tasks overlapping in time (ideal for I/O). Parallelism is executing multiple tasks at the exact same instant across CPU cores.",

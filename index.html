@@ -240,29 +240,32 @@
           </button>
         </div>
 
-        <!-- Inline JetBrains Mono Counters -->
+        <!-- Inline JetBrains Mono Counters + Collapse Stats Toggle -->
         <div class="flex flex-wrap items-center gap-space-md font-label-sm text-label-sm">
-          <span class="flex items-center gap-1.5 text-on-surface-variant">
-            <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-            Easy <span class="text-on-surface" id="easy-counter">0/0</span>
-          </span>
-          <span class="flex items-center gap-1.5 text-on-surface-variant">
-            <span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-            Medium <span class="text-on-surface" id="med-counter">0/0</span>
-          </span>
-          <span class="flex items-center gap-1.5 text-on-surface-variant">
-            <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
-            Hard <span class="text-on-surface" id="hard-counter">0/0</span>
-          </span>
-          <span class="flex items-center gap-1.5 text-on-surface-variant">
-            <span class="material-symbols-outlined text-tertiary-fixed-dim icon-filled" style="font-size: 13px;">bookmark</span>
-            Rev <span class="text-on-surface" id="rev-counter">0</span>
-          </span>
+          <div class="flex flex-wrap items-center gap-space-md" id="dsa-counters-row">
+            <span class="flex items-center gap-1.5 text-on-surface-variant">
+              <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              Easy <span class="text-on-surface" id="easy-counter">0/0</span>
+            </span>
+            <span class="flex items-center gap-1.5 text-on-surface-variant">
+              <span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+              Medium <span class="text-on-surface" id="med-counter">0/0</span>
+            </span>
+            <span class="flex items-center gap-1.5 text-on-surface-variant">
+              <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+              Hard <span class="text-on-surface" id="hard-counter">0/0</span>
+            </span>
+            <span class="flex items-center gap-1.5 text-on-surface-variant">
+              <span class="material-symbols-outlined text-tertiary-fixed-dim icon-filled" style="font-size: 13px;">bookmark</span>
+              Rev <span class="text-on-surface" id="rev-counter">0</span>
+            </span>
+          </div>
+          <button id="toggle-stats-btn" class="px-2 py-0.5 rounded border border-outline-variant hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors duration-150" type="button">Hide Stats</button>
         </div>
       </div>
 
       <!-- Search + Filters -->
-      <div class="flex flex-wrap items-center gap-space-sm">
+      <div class="flex flex-wrap items-center gap-space-sm" id="dsa-filter-row">
         <div class="relative flex-1 min-w-[220px] sm:w-72 sm:flex-none">
           <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
           <input class="w-full pl-8 pr-3 py-1.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-outline transition-colors duration-150" id="search-input" placeholder="Search problems, algorithms, patterns..." type="text" />
@@ -287,7 +290,7 @@
     <!-- Workspace Container -->
     <div class="max-w-6xl mx-auto px-space-md md:px-space-lg py-space-lg space-y-space-lg">
       <!-- Month-wise Activity Calendar, Streak & LeetCode Sync Strip -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-space-md" id="stats-strip-section">
         <div class="lg:col-span-8 bg-surface-container-low border border-outline-variant rounded-xl p-space-md flex flex-col justify-between gap-space-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-space-sm">
@@ -330,7 +333,7 @@
         </div>
       </section>
 
-      <section class="space-y-space-md">
+      <section class="space-y-space-md" id="phase-header-section">
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-space-sm">
             <div class="flex items-center gap-space-sm">
@@ -1296,15 +1299,24 @@ function render() {
 
   const readerEl = document.getElementById("backend-reader-section");
   const tableEl = document.getElementById("problem-table-section");
+  const phaseHdrEl = document.getElementById("phase-header-section");
+  const filterRowEl = document.getElementById("dsa-filter-row");
+  const countersEl = document.getElementById("dsa-counters-row");
 
   if (activeSheet === "backend") {
     readerEl.classList.remove("hidden");
     tableEl.classList.add("hidden");
+    if (phaseHdrEl) phaseHdrEl.classList.add("hidden");
+    if (filterRowEl) filterRowEl.classList.add("hidden");
+    if (countersEl) countersEl.classList.add("hidden");
     renderBackendHandbook();
     return;
   }
   readerEl.classList.add("hidden");
   tableEl.classList.remove("hidden");
+  if (phaseHdrEl) phaseHdrEl.classList.remove("hidden");
+  if (filterRowEl) filterRowEl.classList.remove("hidden");
+  if (countersEl) countersEl.classList.remove("hidden");
 
   const sections = getSectionsForSheet(activeSheet);
   if (activeSectionId !== "all" && !sections.some(s => s.id === activeSectionId)) {
@@ -1445,7 +1457,7 @@ function render() {
              <span class="material-symbols-outlined text-on-surface-variant shrink-0" style="font-size: 14px;">open_in_new</span>
            </a>`;
       rows.push(`
-        <div class="problem-row grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-2 md:gap-0 px-space-md py-2.5 bg-background hover:bg-surface-container-high transition-colors duration-150 ${isDone ? "opacity-60" : ""}">
+        <div class="problem-row grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-2 md:gap-0 px-space-md py-3 bg-background hover:bg-surface-container-high transition-colors duration-150 ${isDone ? "opacity-60" : ""}">
           <div class="md:col-span-1 flex items-center">
             <button onclick="toggleDone('${slug}')" aria-label="Mark ${name} as done" class="w-4 h-4 rounded border flex items-center justify-center transition-colors duration-150 ${
               isDone
@@ -2056,6 +2068,20 @@ function closeMobileNav() {
 document.getElementById("mobile-menu-btn").addEventListener("click", openMobileNav);
 document.getElementById("mobile-close-btn").addEventListener("click", closeMobileNav);
 backdrop.addEventListener("click", closeMobileNav);
+
+document.getElementById("toggle-stats-btn").addEventListener("click", () => {
+  state.hideStats = !state.hideStats;
+  saveState();
+  applyStatsVisibility();
+});
+function applyStatsVisibility() {
+  const strip = document.getElementById("stats-strip-section");
+  const btn = document.getElementById("toggle-stats-btn");
+  if (!strip || !btn) return;
+  strip.classList.toggle("hidden", !!state.hideStats);
+  btn.textContent = state.hideStats ? "Show Stats" : "Hide Stats";
+}
+applyStatsVisibility();
 
 render();
 if (state.gistToken && state.gistId) {

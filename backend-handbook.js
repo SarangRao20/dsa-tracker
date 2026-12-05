@@ -140,39 +140,44 @@ window.BACKEND_HANDBOOK = {
     gotcha: "401 Unauthorized means Unauthenticated (missing/invalid token); 403 Forbidden means Unauthorized (logged in, but no permission)."
   },
   "routing-static-dynamic-query-versioning": {
-    summary: "Routing is the dispatch table of your backend: it inspects the HTTP Method + URL Path and routes the request to the matching handler function.",
+    summary: "Routing maps (HTTP Method + URL Path) to the exact server-side handler. Good routing makes your API self-documenting, groupable by permissions, and safe to evolve over time.",
     sections: [
       {
-        heading: "1. Static vs Dynamic vs Query Parameters",
+        heading: "1. All Route Types in Production",
         bullets: [
-          "Static Routes (/api/books): Fixed path, always maps to the same collection/action.",
-          "Dynamic Path Params (/api/books/:id): Identifies a specific resource. Extract :id to look up a single row.",
-          "Query Params (/api/books?genre=sci-fi&page=2&limit=20): Optional modifiers for filtering, sorting, searching, and pagination."
+          "Static Routes: /api/books — fixed path, zero variable parameters.",
+          "Dynamic Path Params: /api/users/:id — extracts :id to identify a specific resource.",
+          "Query Params: /api/search?query=abc&page=2&limit=20 — optional filtering, searching, sorting, pagination.",
+          "Nested / Hierarchical Routes: /api/users/:id/posts — expresses parent-child ownership.",
+          "Catch-All / Wildcard Routes (/*): Placed at the very bottom to avoid random null/HTML errors and return a clean JSON 404 fallback."
         ]
       },
       {
-        heading: "2. Route Versioning (/v1 vs /v2)",
-        body: "Once mobile apps or external clients consume your API, you cannot just rename response fields without breaking old app versions. Prefix routes with /api/v1/... so you can launch /api/v2/... side-by-side while old clients migrate gracefully."
+        heading: "2. Route Grouping, Versioning & Deprecation",
+        bullets: [
+          "Route Grouping: Group routes under /admin/* or /api/v1/* to attach shared auth middleware, rate limits, and permissions in one place.",
+          "Versioning (/api/v1/products -> /api/v2/products): Lets you migrate tech stacks or change response shapes without breaking existing mobile clients, and cleanly deprecate v1 with Sunset/Warning headers."
+        ]
       }
     ],
-    gotcha: "Route registration order matters in most routers: always define static routes (/books/featured) BEFORE dynamic wildcard routes (/books/:id), otherwise 'featured' is treated as an :id."
+    gotcha: "Always register static routes (/books/featured) BEFORE dynamic routes (/books/:id), otherwise 'featured' gets matched as :id."
   },
   "serialization-and-deserialization": {
-    summary: "In-memory objects (Python dicts, JS objects, Java classes) cannot travel over network cables. Serialization converts memory structures into a standard byte/text format (JSON, Protobuf); Deserialization reconstructs them on the receiving side.",
+    summary: "Serialization converts in-memory objects into a domain-agnostic and language-agnostic format so different machines (Python backend, JS browser, Go microservice) can communicate over HTTP, WebSockets, or gRPC, or persist to SQL/NoSQL DBs.",
     sections: [
       {
-        heading: "1. JSON vs Binary Formats (Protobuf / MessagePack)",
+        heading: "1. Text-Based vs Binary Serialization",
         bullets: [
-          "JSON: Human-readable, language-agnostic, great for browser/public REST APIs. Downside: repeats key names on every object and is slower to parse at high throughput.",
-          "Protobuf (gRPC): Uses a strict .proto schema to encode fields as compact binary tags. 3-10x smaller and faster — ideal for internal service-to-service communication."
+          "Text-Based (JSON, YAML, XML): Human-readable, universal for REST APIs & configs. Downside: repeats field names on every object, larger wire size, slower parsing.",
+          "Binary (Protobuf, Avro, MessagePack): Uses strict schemas to encode fields as compact binary tags. 3–10x smaller & faster — standard for gRPC / microservices & Kafka events."
         ]
       },
       {
-        heading: "2. Mental Model Across the Wire",
-        body: "Client serializes object -> UTF-8 bytes -> TCP packets -> Server deserializes bytes -> validates schema -> runs business logic -> serializes response -> Client deserializes."
+        heading: "2. Cross-Language Pitfalls",
+        body: "When serializing across languages: watch out for 64-bit integer truncation in JavaScript (max safe int 2^53 - 1 — serialize huge IDs as strings), timezone-naive dates (always use ISO-8601 UTC), and stripping sensitive DB columns (password_hash) via explicit DTOs."
       }
     ],
-    gotcha: "Never send raw DB models directly to JSON serialization — you risk leaking sensitive columns (password_hash, internal_notes) and hitting circular-reference crashes."
+    gotcha: "Never pass raw ORM/DB models straight to JSON serialization — always map to an explicit response schema/DTO so internal fields never leak."
   },
   "authentication-and-authorization": {
     summary: "Authentication (AuthN) proves 'Who are you?'; Authorization (AuthZ) proves 'What can you do?'. Choosing between Stateful Sessions, Stateless JWTs, API Keys, and OAuth 2.0 / OIDC depends on whether you're serving web browsers, mobile APIs, or third-party integrations.",
@@ -266,51 +271,62 @@ window.BACKEND_HANDBOOK = {
     gotcha: "Putting SQL inside Controllers or HTTP status codes inside Services couples your entire app to HTTP and makes background jobs unable to reuse business logic."
   },
   "complete-rest-api-design": {
-    summary: "Great REST APIs are predictable, resource-oriented, paginated, and safe under network retries.",
+    summary: "API design is where backend engineers spend a huge portion of their time. A consumer integrating your API only knows your success behavior, error behavior, and payload contracts from your design — consistency is everything.",
     sections: [
       {
-        heading: "1. Resource Naming & Hierarchy",
+        heading: "1. Resource Modeling, Plurality & Custom Actions",
         bullets: [
-          "Use plural nouns for resources: GET /users/42/orders instead of POST /getUserOrders.",
-          "Keep nesting shallow (max 2 levels). Use query filters for deeper relations."
+          "Always use consistent plural nouns: /organizations/:orgId/projects (never mix singular /project with plural /organizations).",
+          "Map CRUD cleanly to HTTP methods: GET (list/read), POST (create), PUT (full replace), PATCH (partial update), DELETE (remove).",
+          "Custom Actions (when CRUD doesn't fit): Use action sub-resources like POST /orders/:id/cancel or POST /invoices/:id/send rather than awkward PATCH hacks."
         ]
       },
       {
-        heading: "2. Pagination: Offset vs Cursor",
+        heading: "2. Pagination, Default Sorting & Consistent Error Contracts",
         bullets: [
-          "Offset (?page=3&limit=20): Simple SQL OFFSET/LIMIT. Breaks on live feeds (new inserts shift rows -> duplicates) and gets slow at deep pages (OFFSET 100000 scans and discards 100k rows).",
-          "Cursor (?cursor=eyJpZCI6MTAwfQ&limit=20): Uses WHERE id < last_seen_id LIMIT 20. O(log N) index seek, zero duplicates on live feeds — standard for infinite scroll."
-        ]
-      },
-      {
-        heading: "3. Idempotency Keys for Safe Retries",
-        body: "On mobile networks, a client might send POST /payments, succeed on the server, but lose Wi-Fi before receiving the 200 OK. When the client retries, an Idempotency-Key header lets the server return the cached first response instead of charging the card twice."
+          "Default Limit & Sort: Always set a default limit (e.g. 10 or 20, max 100) and a deterministic default sort (e.g. created_at DESC) even if the client doesn't pass them.",
+          "Offset vs Cursor Pagination: Offset breaks on live feeds (new rows cause duplicates) and degrades at high pages. Cursor (WHERE id < last_id LIMIT 20) stays O(log N).",
+          "Idempotency-Key Header: Support Idempotency-Key on POST/payment endpoints so mobile network retries never double-charge or create duplicate orders."
+        ],
+        code: `// Consistent Error Envelope across ALL endpoints\n{\n  "error": {\n    "code": "VALIDATION_ERROR",\n    "message": "Invalid input parameters",\n    "details": [{ "field": "email", "reason": "must be valid email" }]\n  }\n}`
       }
     ],
-    gotcha: "Never return unbounded lists from GET endpoints. Always enforce a default and max page limit (e.g., max 100)."
+    gotcha: "Returning unbounded arrays from GET endpoints or inconsistent error shapes across endpoints forces frontend/mobile devs to write brittle hacks."
   },
   "mastering-databases-with-postgres": {
-    summary: "Postgres is the workhorse of backend persistence. Understanding indexes, ACID, MVCC, locks, and connection pooling separates junior CRUD devs from senior backend engineers.",
+    summary: "Handling databases is the single most frequent operation in backend engineering. Understanding SQL vs NoSQL trade-offs, Enums, Foreign Key cascades, Indexes, ACID/MVCC, and Connection Pooling separates junior CRUD devs from senior engineers.",
+    diagram: `<svg viewBox="0 0 740 130" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="25" width="150" height="75" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="25" y="55" fill="#e5e1e4">App Workers (500+)</text><text x="25" y="75" fill="#c4c7c9">short queries</text>
+      <path d="M160 62 L215 62" stroke="#4edea3" stroke-width="1.5"/>
+      <rect x="218" y="25" width="175" height="75" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="235" y="52" fill="#4edea3" font-weight="700">PgBouncer (Pool)</text><text x="235" y="72" fill="#c4c7c9">multiplexes txns</text>
+      <path d="M393 62 L448 62" stroke="#ffb95f" stroke-width="1.5"/>
+      <rect x="450" y="15" width="275" height="95" rx="6" fill="#1c1b1d" stroke="#ffb95f"/>
+      <text x="468" y="40" fill="#ffb95f" font-weight="700">Postgres (20-50 conns)</text>
+      <text x="468" y="60" fill="#e5e1e4">B-Tree Index O(log N) + WAL</text>
+      <text x="468" y="78" fill="#c4c7c9">MVCC Snapshots (no read locks)</text>
+      <text x="468" y="96" fill="#c4c7c9">FK: RESTRICT / CASCADE / SET NULL</text>
+    </svg>`,
     sections: [
       {
-        heading: "1. Indexes & Query Planning (B-Tree)",
-        body: "Without an index, WHERE email = 'x' performs a Sequential Scan — reading every row on disk O(N). A B-Tree index keeps sorted pointers in a balanced tree for O(log N) lookups.",
-        code: `EXPLAIN ANALYZE SELECT * FROM orders WHERE user_id = 42 AND status = 'PAID';\n-- Look for: Index Scan vs Seq Scan, actual time, and rows scanned.`
-      },
-      {
-        heading: "2. ACID, Isolation Levels & MVCC",
+        heading: "1. SQL vs NoSQL, Relationships & Foreign Key Rules",
         bullets: [
-          "Atomicity (all or nothing via WAL), Consistency (constraints), Isolation (concurrent txns don't corrupt each other), Durability (survives crash).",
-          "MVCC (Multi-Version Concurrency Control): Readers don't block writers and writers don't block readers — Postgres keeps row snapshots per transaction ID.",
-          "Isolation Levels: Read Committed (Postgres default) prevents dirty reads; Repeatable Read prevents non-repeatable reads; Serializable prevents phantom/skew anomalies."
+          "SQL (Postgres) vs NoSQL (Mongo/Dynamo): NoSQL gives flexible schema for fast prototypes; SQL enforces strict schema integrity, joins, and multi-row ACID transactions.",
+          "Data Types & Enums: Use Enums for fixed allowed sets (status: PENDING/PAID/FAILED); TEXT vs VARCHAR (in Postgres TEXT has no artificial length penalty).",
+          "Relationships: 1-to-1 (Users <-> UserProfiles), 1-to-Many (User -> Projects), Many-to-Many (Join table).",
+          "Foreign Key Actions on Delete: RESTRICT (block delete if children exist), CASCADE (delete user -> auto-delete all their projects), SET NULL, or SET DEFAULT."
         ]
       },
       {
-        heading: "3. Connection Pooling (PgBouncer)",
-        body: "Every raw Postgres connection spawns an OS process (~5–10MB RAM). 2,000 serverless/app workers opening direct connections will crash Postgres. A Connection Pooler (PgBouncer) multiplexes thousands of app requests onto ~20–50 persistent DB connections."
+        heading: "2. B-Tree Indexes, EXPLAIN ANALYZE, MVCC & PgBouncer",
+        bullets: [
+          "Indexes: Turn O(N) Seq Scans into O(log N) B-Tree Index Scans. Always index foreign keys and hot WHERE/JOIN columns.",
+          "MVCC (Multi-Version Concurrency Control): Readers never block writers and writers never block readers because Postgres keeps transaction snapshots.",
+          "PgBouncer: Raw Postgres connections spawn ~10MB OS processes. Pool connections so 1,000 app workers share 30 DB connections."
+        ],
+        code: `EXPLAIN ANALYZE SELECT * FROM projects WHERE owner_id = 42 AND status = 'ACTIVE';`
       }
     ],
-    gotcha: "Indexes speed up reads but slow down writes (every INSERT/UPDATE must update all indexes). Never blindly index every column; always index foreign keys and hot WHERE/ORDER BY columns."
+    gotcha: "Every index speeds up reads but slows down INSERT/UPDATE/DELETE (all indexes must be updated). Never blindly index every column."
   },
   "caching-internals-and-patterns": {
     summary: "Caching stores frequently read or expensive-to-compute data in fast RAM (Redis/Memcached) to drop latency from ~50ms (disk/DB) to ~1ms and shield your database from traffic spikes.",
@@ -440,19 +456,33 @@ window.BACKEND_HANDBOOK = {
     gotcha: "Never leave uncommitted DB transactions hanging during shutdown — rollback or complete them cleanly before closing the pool."
   },
   "backend-security-everything-you-need": {
-    summary: "Security cannot be bolted on at the end. A single missed authorization check or SQL injection can leak your entire database.",
+    summary: "Security is the one domain where a single oversight has catastrophic, irreversible impact on your company. Defend in depth across SQL/Shell inputs, password hashing, XSS/cookies, rate limiting, and object/function-level authorization.",
     sections: [
       {
-        heading: "1. Top Backend Vulnerabilities & Defenses",
+        heading: "1. Injection Attacks (SQLi & Command Injection)",
         bullets: [
-          "SQL Injection: NEVER concatenate user strings into SQL. Always use parameterized queries / prepared statements.",
-          "Password Storage: NEVER store plaintext or fast MD5/SHA256 hashes (vulnerable to rainbow tables). Use Argon2 or bcrypt with per-user salt.",
-          "Broken Access Control (IDOR): Always verify resource ownership on every endpoint, not just authentication.",
-          "CORS & Headers: Restrict Access-Control-Allow-Origin to your trusted frontend domains; set Helmet/security headers, HTTPS-only cookies, and rate limiting on auth endpoints."
+          "SQL Injection: Concatenating user input into SQL lets an attacker pass '' OR 1=1 -- so the WHERE clause always evaluates to true. ALWAYS use parameterized queries / prepared statements.",
+          "Command Injection: Passing user filenames directly into shell commands like ffmpeg -i <input> output.jpg lets attackers append ; rm -rf / or steal secrets. Never invoke a shell with user strings — pass argument arrays and strict allowlists."
+        ]
+      },
+      {
+        heading: "2. Password Hashing, Rainbow Tables, XSS & CSP",
+        bullets: [
+          "Hashing: Fixed-length deterministic one-way digest. Never use fast hashes (MD5/SHA256) without salt — attackers precompute Rainbow Tables of common passwords. Use Argon2 or bcrypt (slow + per-user random salt).",
+          "XSS & HttpOnly Cookies: If malicious JS runs on your page, it can read document.cookie and steal session tokens UNLESS the cookie has HttpOnly=true.",
+          "Content Security Policy (CSP): HTTP response header telling the browser exactly which script/image origins are allowed to execute."
+        ]
+      },
+      {
+        heading: "3. Object AuthZ (BOLA/IDOR) vs Function AuthZ (BFLA) & Rate Limiting",
+        bullets: [
+          "Object-Level AuthZ (IDOR): User A must never read/modify User B's orders or invoices.",
+          "Function-Level AuthZ (BFLA): A regular member must never access admin endpoints (e.g. /admin/invoices) even if they guess the URL.",
+          "Rate Limiting: Stops credential-stuffing brute-force attacks and volume-based DoS crashes."
         ]
       }
     ],
-    gotcha: "Testing only the 'happy path' (User A accesses User A's data) misses IDOR bugs. Always write negative security tests (User A tries to read/delete User B's data)."
+    gotcha: "Testing only the 'happy path' (User A accesses User A's data) misses IDOR and BFLA bugs. Always write negative authorization tests."
   },
   "backend-scaling-performance-part-1": {
     summary: "Before adding more servers, measure where time is actually spent: DB queries, network round-trips, serialization, or CPU. Scaling starts with removing single-node bottlenecks.",

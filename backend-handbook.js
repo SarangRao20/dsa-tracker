@@ -38,6 +38,7 @@ window.BACKEND_HANDBOOK = {
         ]
       }
     ],
+    experience: "Sriniously's Real Talk: Most devs start with Express or Spring Boot and build CRUD APIs for years with blind spots. When a company migrates from Rails to Go for performance, framework-only devs panic — first-principles engineers transfer 90% of their skill in days.",
     gotcha: "Don't jump straight to Kubernetes and microservices before mastering HTTP, Postgres indexing, caching, and monolith layering."
   },
   "walk-the-path-of-a-true-backend-engineer": {
@@ -56,6 +57,15 @@ window.BACKEND_HANDBOOK = {
   },
   "what-is-a-backend-how-servers-work": {
     summary: "A backend is simply a long-running process on a machine listening on an open TCP port (like 80 or 443) over the internet. Unlike scripts that run and exit, a backend stays alive 24/7 to accept client connections, enforce business rules, talk to databases, and return responses.",
+    diagram: `<svg viewBox="0 0 740 125" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="25" width="125" height="70" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="35" y="55" fill="#e5e1e4" font-weight="700">CLIENT</text><text x="24" y="73" fill="#c4c7c9">Browser / App</text>
+      <path d="M135 58 L195 58" stroke="#ffb95f" stroke-width="1.5"/><text x="145" y="48" fill="#ffb95f">DNS</text>
+      <rect x="198" y="25" width="145" height="70" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="215" y="52" fill="#e5e1e4">Firewall / LB</text><text x="215" y="72" fill="#c4c7c9">Port 443 (TLS)</text>
+      <path d="M343 58 L398 58" stroke="#4edea3" stroke-width="1.5"/>
+      <rect x="400" y="25" width="155" height="70" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="418" y="52" fill="#4edea3" font-weight="700">BACKEND</text><text x="418" y="72" fill="#c4c7c9">Port 3000 / 8000</text>
+      <path d="M555 58 L600 58" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="602" y="25" width="125" height="70" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="622" y="55" fill="#ffb95f">DB / Files</text><text x="622" y="73" fill="#c4c7c9">Persistent</text>
+    </svg>`,
     sections: [
       {
         heading: "1. What Happens When a Client Connects?",
@@ -89,6 +99,7 @@ window.BACKEND_HANDBOOK = {
         ]
       }
     ],
+    experience: "Sriniously's Real Talk: Imagine you join a new company as a frontend dev and get asked to fix a backend bug in a language you've never seen. Because every backend solves the same pipeline (Route -> Middleware -> Validation -> Service -> Repo), you can find the bug in minutes without knowing the language syntax.",
     gotcha: "Never read a large backend codebase top-to-bottom like a novel — trace one API request from route to DB query."
   },
   "understanding-http-for-backend-engineers": {
@@ -386,6 +397,21 @@ window.BACKEND_HANDBOOK = {
   },
   "full-text-search-using-elasticsearch": {
     summary: "SQL LIKE '%iphone%' cannot use normal B-Tree indexes and degrades into slow full-table scans as your catalog grows. Search engines like Elasticsearch solve this using Inverted Indexes.",
+    diagram: `<svg viewBox="0 0 740 120" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="20" width="215" height="80" rx="6" fill="#1c1b1d" stroke="#444749"/>
+      <text x="24" y="42" fill="#e5e1e4" font-weight="700">Documents</text>
+      <text x="24" y="62" fill="#c4c7c9">Doc 1: "Red running shoes"</text>
+      <text x="24" y="80" fill="#c4c7c9">Doc 2: "Blue running cap"</text>
+      <path d="M225 60 L295 60" stroke="#4edea3" stroke-width="1.5"/><text x="232" y="50" fill="#4edea3">Analyze</text>
+      <rect x="298" y="20" width="235" height="80" rx="6" fill="#1c1b1d" stroke="#4edea3"/>
+      <text x="314" y="42" fill="#4edea3" font-weight="700">Inverted Index</text>
+      <text x="314" y="62" fill="#e5e1e4">"run"   -&gt; [Doc 1, Doc 2]</text>
+      <text x="314" y="80" fill="#c4c7c9">"shoes" -&gt; [Doc 1]</text>
+      <path d="M533 60 L575 60" stroke="#ffb95f" stroke-width="1.5"/>
+      <rect x="578" y="20" width="150" height="80" rx="6" fill="#1c1b1d" stroke="#ffb95f"/>
+      <text x="594" y="48" fill="#ffb95f" font-weight="700">BM25 Rank</text>
+      <text x="594" y="68" fill="#c4c7c9">Fuzzy + Typos</text>
+    </svg>`,
     sections: [
       {
         heading: "1. How an Inverted Index Works",
@@ -396,10 +422,18 @@ window.BACKEND_HANDBOOK = {
         ]
       }
     ],
+    experience: "Sriniously's Real Talk: Remember the 2005 e-commerce story — with 5,000 products, SQL LIKE '%term%' feels fast enough. The moment you hit 500,000 products, LIKE scans destroy your Postgres CPU. Knowing Inverted Indexes early saves you from painful rewrites.",
     gotcha: "Elasticsearch is eventually consistent and not built for ACID transactions. Always keep Postgres as your primary source of truth and sync changes to ES via queues or CDC."
   },
   "error-handling-fault-tolerant-systems": {
     summary: "In distributed systems, failures are normal — DBs blip, networks drop packets, third-party APIs hang. Fault tolerance ensures one failing dependency doesn't cascade and take down your entire backend.",
+    diagram: `<svg viewBox="0 0 740 110" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="25" width="145" height="55" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="24" y="50" fill="#4edea3">CLOSED (Normal)</text><text x="24" y="66" fill="#c4c7c9">requests pass</text>
+      <path d="M155 52 L225 52" stroke="#ffb4ab" stroke-width="1.5"/><text x="162" y="44" fill="#ffb4ab">&gt;50% fail</text>
+      <rect x="228" y="25" width="190" height="55" rx="6" fill="#1c1b1d" stroke="#ffb4ab"/><text x="244" y="50" fill="#ffb4ab">OPEN (Fail Fast)</text><text x="244" y="66" fill="#c4c7c9">no cascading timeout</text>
+      <path d="M418 52 L488 52" stroke="#ffb95f" stroke-width="1.5"/><text x="430" y="44" fill="#ffb95f">after 30s</text>
+      <rect x="490" y="25" width="235" height="55" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="506" y="50" fill="#ffb95f">HALF-OPEN (Probe)</text><text x="506" y="66" fill="#c4c7c9">test 1 req -&gt; close if OK</text>
+    </svg>`,
     sections: [
       {
         heading: "1. Operational vs Programmer Errors",
@@ -472,6 +506,7 @@ window.BACKEND_HANDBOOK = {
         body: "Remember that a Database is also a backend! If your app holds open DB transactions, file handles, or network sockets when killed, transactions remain uncommitted — causing deadlocks or data corruption. Always close DB pools, Redis connections, file handles, and flush log buffers before exiting."
       }
     ],
+    experience: "Sriniously's Real Talk: You're mid-way through a critical payment transaction when someone pushes a deployment to prod. Even with zero-downtime blue-green/rolling deploys, if your old container doesn't catch SIGTERM and drain in-flight DB transactions, payments get corrupted.",
     gotcha: "Never leave uncommitted DB transactions hanging during shutdown — rollback or complete them cleanly before closing the pool."
   },
   "backend-security-everything-you-need": {
@@ -501,6 +536,7 @@ window.BACKEND_HANDBOOK = {
         ]
       }
     ],
+    experience: "Sriniously's Real Talk: Never test only the 'happy path' (User A accesses User A's orders). Always test negative authorization cases: can User A read User B's invoice? Can a regular member hit /admin/invoices? That's where real prod breaches happen.",
     gotcha: "Testing only the 'happy path' (User A accesses User A's data) misses IDOR and BFLA bugs. Always write negative authorization tests."
   },
   "backend-scaling-performance-part-1": {
@@ -558,6 +594,16 @@ window.BACKEND_HANDBOOK = {
   },
   "concurrency-and-parallelism-io-vs-cpu": {
     summary: "Concurrency is structuring a program to handle many tasks overlapping in time (ideal for I/O). Parallelism is executing multiple tasks at the exact same instant across CPU cores.",
+    diagram: `<svg viewBox="0 0 740 120" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="20" width="345" height="80" rx="6" fill="#1c1b1d" stroke="#4edea3"/>
+      <text x="24" y="42" fill="#4edea3" font-weight="700">I/O-BOUND (Event Loop / Async)</text>
+      <text x="24" y="62" fill="#e5e1e4">1 Thread interleaves 10k DB/HTTP waits</text>
+      <text x="24" y="80" fill="#c4c7c9">FastAPI async / Node.js / Go goroutines</text>
+      <rect x="375" y="20" width="350" height="80" rx="6" fill="#1c1b1d" stroke="#ffb95f"/>
+      <text x="390" y="42" fill="#ffb95f" font-weight="700">CPU-BOUND (Multi-Process / Workers)</text>
+      <text x="390" y="62" fill="#e5e1e4">N Cores run Video / ML / Crypto in parallel</text>
+      <text x="390" y="80" fill="#c4c7c9">Bypass Python GIL via multiprocessing/queues</text>
+    </svg>`,
     sections: [
       {
         heading: "1. I/O-Bound vs CPU-Bound Workloads",
@@ -610,6 +656,11 @@ window.BACKEND_HANDBOOK = {
   },
   "real-time-backends-websockets-sse": {
     summary: "Standard HTTP is client-initiated. When the server needs to push updates in real time (chat, live dashboards, notifications), pick the right transport.",
+    diagram: `<svg viewBox="0 0 740 120" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="20" width="225" height="80" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="24" y="42" fill="#e5e1e4" font-weight="700">Polling (HTTP)</text><text x="24" y="62" fill="#c4c7c9">Client asks every Ns</text><text x="24" y="80" fill="#c4c7c9">High overhead</text>
+      <rect x="255" y="20" width="225" height="80" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="270" y="42" fill="#4edea3" font-weight="700">SSE (1-Way Stream)</text><text x="270" y="62" fill="#e5e1e4">Server -&gt; Client HTTP</text><text x="270" y="80" fill="#c4c7c9">AI streaming / Feeds</text>
+      <rect x="500" y="20" width="225" height="80" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="515" y="42" fill="#ffb95f" font-weight="700">WebSockets (2-Way)</text><text x="515" y="62" fill="#e5e1e4">Client &lt;-&gt; Server TCP</text><text x="515" y="80" fill="#c4c7c9">Chat / Games + Redis PubSub</text>
+    </svg>`,
     sections: [
       {
         heading: "1. Choosing Between Polling, SSE & WebSockets",

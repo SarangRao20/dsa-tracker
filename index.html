@@ -1556,13 +1556,19 @@ function renderBackendHandbook() {
     diagEl.innerHTML = "";
   }
   document.getElementById("reader-sections").innerHTML = (note.sections || []).map(sec => `
-    <div class="space-y-2">
+    <div class="space-y-2.5">
       <h3 class="font-headline-sm text-headline-sm text-on-surface">${sec.heading}</h3>
+      ${sec.diagram ? `<div class="rounded-lg bg-surface-container-lowest border border-outline-variant p-3 overflow-x-auto">${sec.diagram}</div>` : ""}
       ${sec.body ? `<p class="text-body-md text-on-surface-variant m-0">${sec.body}</p>` : ""}
       ${sec.bullets ? `<ul class="list-disc pl-5 space-y-1.5 text-body-md text-on-surface-variant">${sec.bullets.map(b => `<li>${b}</li>`).join("")}</ul>` : ""}
       ${sec.code ? `<pre class="p-space-md rounded-lg bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-surface overflow-x-auto leading-relaxed">${sec.code.replace(/</g, "&lt;")}</pre>` : ""}
     </div>
-  `).join("");
+  `).join("") + (note.experience ? `
+    <div class="p-space-md rounded-lg bg-secondary/10 border border-secondary/25 mt-2">
+      <div class="font-label-sm text-label-sm text-secondary uppercase mb-1">Sriniously's Real Talk &amp; Prod Experience</div>
+      <p class="text-on-surface text-body-md m-0">${note.experience}</p>
+    </div>
+  ` : "");
   document.getElementById("reader-gotcha").textContent = note.gotcha;
 
   const doneBtn = document.getElementById("reader-done-btn");
@@ -1656,19 +1662,41 @@ function renderLC() {
   const profileUrl = `https://leetcode.com/u/${encodeURIComponent(state.lcUser)}/`;
   if (state.lcStats && state.lcStats.totalSolved !== undefined) {
     const s = state.lcStats;
+    const eTot = s.totalEasy || 900, mTot = s.totalMedium || 2000, hTot = s.totalHard || 900;
+    const ePct = Math.min(100, Math.round((s.easySolved / eTot) * 100));
+    const mPct = Math.min(100, Math.round((s.mediumSolved / mTot) * 100));
+    const hPct = Math.min(100, Math.round((s.hardSolved / hTot) * 100));
+    const rankTxt = s.ranking ? `Rank #${Number(s.ranking).toLocaleString()}` : "";
+    const recentHtml = (s.recent && s.recent.length)
+      ? `<div class="pt-2 border-t border-outline-variant space-y-1">
+           <div class="font-label-sm text-label-sm text-on-surface-variant uppercase">Recent Accepted</div>
+           ${s.recent.map(r => `<a href="https://leetcode.com/problems/${r.slug}/" target="_blank" rel="noopener" class="block truncate font-body-sm text-body-sm text-on-surface-variant hover:text-secondary">✓ ${r.title}</a>`).join("")}
+         </div>`
+      : "";
     el.innerHTML = `
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <a href="${profileUrl}" target="_blank" rel="noopener" class="font-medium text-on-surface hover:text-secondary inline-flex items-center gap-1">
           <span>@${state.lcUser}</span>
           <span class="material-symbols-outlined" style="font-size:13px;">open_in_new</span>
         </a>
         <span class="font-label-sm text-secondary">${s.totalSolved} solved</span>
       </div>
-      <div class="flex items-center gap-3 mt-1.5 font-label-sm text-label-sm">
-        <span class="text-secondary">E: ${s.easySolved}</span>
-        <span class="text-tertiary-fixed-dim">M: ${s.mediumSolved}</span>
-        <span class="text-error">H: ${s.hardSolved}</span>
+      ${rankTxt ? `<div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">${rankTxt}</div>` : ""}
+      <div class="space-y-1.5 mt-2.5 font-label-sm text-label-sm">
+        <div>
+          <div class="flex justify-between"><span class="text-secondary">Easy</span><span class="text-on-surface-variant">${s.easySolved}/${eTot}</span></div>
+          <div class="w-full h-1 bg-surface-container-high rounded-full overflow-hidden mt-0.5"><div class="h-full bg-secondary" style="width:${ePct}%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between"><span class="text-tertiary-fixed-dim">Medium</span><span class="text-on-surface-variant">${s.mediumSolved}/${mTot}</span></div>
+          <div class="w-full h-1 bg-surface-container-high rounded-full overflow-hidden mt-0.5"><div class="h-full bg-tertiary-fixed-dim" style="width:${mPct}%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between"><span class="text-error">Hard</span><span class="text-on-surface-variant">${s.hardSolved}/${hTot}</span></div>
+          <div class="w-full h-1 bg-surface-container-high rounded-full overflow-hidden mt-0.5"><div class="h-full bg-error" style="width:${hPct}%"></div></div>
+        </div>
       </div>
+      ${recentHtml}
     `;
   } else {
     el.innerHTML = `
@@ -1710,11 +1738,21 @@ async function fetchLCStats() {
       }
     }
     if (data) {
+      const seenRecent = new Set();
+      const recent = (data.recentSubmissions || [])
+        .filter(x => x.statusDisplay === "Accepted" && !seenRecent.has(x.titleSlug) && seenRecent.add(x.titleSlug))
+        .slice(0, 4)
+        .map(x => ({ title: x.title, slug: x.titleSlug }));
       state.lcStats = {
         totalSolved: data.totalSolved,
         easySolved: data.easySolved,
         mediumSolved: data.mediumSolved,
-        hardSolved: data.hardSolved
+        hardSolved: data.hardSolved,
+        totalEasy: data.totalEasy || 900,
+        totalMedium: data.totalMedium || 2000,
+        totalHard: data.totalHard || 900,
+        ranking: data.ranking || null,
+        recent
       };
       saveState();
       renderLC();

@@ -1,14 +1,40 @@
 window.BACKEND_HANDBOOK = {
   "roadmap-for-backend-from-first-principles": {
-    summary: "Backend engineering is not just building CRUD APIs — it is about building reliable, scalable, fault-tolerant, and maintainable systems. This roadmap orders what to learn from first principles so every concept builds on the previous one.",
+    summary: "Backend engineering is NOT just building CRUD APIs — it is about building reliable, scalable, fault-tolerant, maintainable, and efficient systems. Learning from a specific framework (Express, Spring Boot, Rails) creates blind spots when you switch languages. Mastering the underlying first principles lets you transfer 90% of your knowledge to any stack (Go, Python, Rust, Java) in days.",
+    diagram: `<svg viewBox="0 0 760 150" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="8" y="20" width="165" height="95" rx="6" fill="#1c1b1d" stroke="#4edea3"/>
+      <text x="20" y="42" fill="#4edea3" font-weight="700">1. REQUEST PATH</text>
+      <text x="20" y="62" fill="#e5e1e4">HTTP / TLS / CORS</text>
+      <text x="20" y="78" fill="#c4c7c9">Routing &amp; Versioning</text>
+      <text x="20" y="94" fill="#c4c7c9">Auth, Validation, Layers</text>
+      <path d="M175 67 L195 67" stroke="#8e9193" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="198" y="20" width="165" height="95" rx="6" fill="#1c1b1d" stroke="#444749"/>
+      <text x="210" y="42" fill="#ffb95f" font-weight="700">2. DATA &amp; SPEED</text>
+      <text x="210" y="62" fill="#e5e1e4">Postgres (ACID/MVCC)</text>
+      <text x="210" y="78" fill="#c4c7c9">Redis Caching / TTL</text>
+      <text x="210" y="94" fill="#c4c7c9">Elasticsearch &amp; S3</text>
+      <path d="M365 67 L385 67" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="388" y="20" width="170" height="95" rx="6" fill="#1c1b1d" stroke="#444749"/>
+      <text x="400" y="42" fill="#ffb95f" font-weight="700">3. PROD RELIABILITY</text>
+      <text x="400" y="62" fill="#e5e1e4">Task Queues &amp; DLQ</text>
+      <text x="400" y="78" fill="#c4c7c9">Retries, Circuit Breaker</text>
+      <text x="400" y="94" fill="#c4c7c9">Logs, Metrics, SIGTERM</text>
+      <path d="M560 67 L580 67" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="583" y="20" width="168" height="95" rx="6" fill="#1c1b1d" stroke="#4edea3"/>
+      <text x="595" y="42" fill="#4edea3" font-weight="700">4. SCALE &amp; SHIP</text>
+      <text x="595" y="62" fill="#e5e1e4">Security &amp; IO vs CPU</text>
+      <text x="595" y="78" fill="#c4c7c9">SSE / WebSockets / Hooks</text>
+      <text x="595" y="94" fill="#c4c7c9">12-Factor, OpenAPI, CI/CD</text>
+    </svg>`,
     sections: [
       {
-        heading: "1. The 4 Pillars of a Production Backend",
+        heading: "1. Why Most Devs Struggle for Years",
+        body: "Most engineers start from a college CRUD course or a framework tutorial (Express/Spring Boot) and learn production engineering through painful trial and error. When your company migrates from Ruby on Rails to Go for performance, framework-only knowledge breaks — first-principles knowledge transfers 100%.",
         bullets: [
-          "Core Request Path: Networking/HTTP -> Routing -> Serialization -> Validation -> Auth -> Layered Architecture (Controller/Service/Repo).",
-          "Data & Performance: Postgres (Indexes, ACID, Pooling) -> Caching (Redis) -> Full-Text Search (Elasticsearch) -> Object Storage (S3).",
-          "Reliability & Async: Task Queues (BullMQ/Celery/SQS) -> Error Handling & Circuit Breakers -> Config Management -> Observability -> Graceful Shutdown.",
-          "Scale & Ship: Security -> Horizontal Scaling & CDN -> IO vs CPU Concurrency -> Real-Time (SSE/WebSockets) -> Testing -> 12-Factor -> OpenAPI -> Webhooks -> DevOps."
+          "Core Request Path: Network hops (Browser -> Firewalls -> AWS Server), HTTP raw messages, Headers (Request/Representational/General/Security), CORS Preflight, HTTP/1.1 vs 2 vs 3, Compression (gzip/br), Routing (static/dynamic/nested/wildcard/regex/versioning), Serialization, AuthN/AuthZ, Validations, Layered Architecture.",
+          "Data & Performance: Postgres internals (B-Tree, ACID, MVCC, Pooling), Caching (ETag, Redis, Stampede), Task Queues, Full-Text Search (Elasticsearch), Object Storage (S3 Multipart/Presigned).",
+          "Reliability & Scale: Fault tolerance, Config management, Observability (Logs/Metrics/Traces), Graceful Shutdown (SIGTERM), Security, Horizontal vs Vertical scaling, IO vs CPU concurrency, Real-Time (SSE/WebSockets).",
+          "Engineering Craft & Shipping: Testing (Unit, Integration, E2E, Load, Security, Cyclomatic Complexity, Maintainability Index), 12-Factor App, OpenAPI 3.0/3.1 & API-First, Webhooks (HMAC, ngrok), DevOps (Docker, K8s, Blue-Green/Rolling)."
         ]
       }
     ],
@@ -67,36 +93,41 @@ window.BACKEND_HANDBOOK = {
   },
   "understanding-http-for-backend-engineers": {
     summary: "HTTP is a stateless request-response protocol built on top of TCP. Every request carries an intent (Method + Path), metadata (Headers), and optional data (Body). Every response carries an outcome (Status Code), metadata, and optional payload.",
+    diagram: `<svg viewBox="0 0 740 140" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="12" y="25" width="130" height="80" rx="6" fill="#1c1b1d" stroke="#4edea3"/>
+      <text x="35" y="60" fill="#e5e1e4" font-weight="700">BROWSER</text>
+      <text x="25" y="78" fill="#c4c7c9">app.site.com</text>
+      <path d="M145 45 L585 45" stroke="#ffb95f" stroke-width="1.5"/>
+      <text x="210" y="38" fill="#ffb95f">1. Preflight OPTIONS (Origin, Method, Headers)</text>
+      <path d="M585 65 L145 65" stroke="#4edea3" stroke-width="1.5"/>
+      <text x="210" y="60" fill="#4edea3">2. 204 OK (Access-Control-Allow-Origin/Methods)</text>
+      <path d="M145 88 L585 88" stroke="#e5e1e4" stroke-width="1.5"/>
+      <text x="210" y="83" fill="#e5e1e4">3. Actual POST /api/orders + JSON + Auth</text>
+      <rect x="590" y="25" width="135" height="80" rx="6" fill="#1c1b1d" stroke="#444749"/>
+      <text x="615" y="60" fill="#e5e1e4" font-weight="700">BACKEND</text>
+      <text x="605" y="78" fill="#c4c7c9">api.site.com</text>
+    </svg>`,
     sections: [
       {
-        heading: "1. Anatomy of an HTTP Request & Response",
-        body: "Understanding the raw wire format removes all framework mystery (Express, FastAPI, Spring all just parse this text/binary structure).",
-        code: `POST /api/v1/orders HTTP/1.1\nHost: api.example.com\nAuthorization: Bearer eyJhbGci...\nContent-Type: application/json\nIdempotency-Key: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\n\n{"itemId": 42, "qty": 2}`
+        heading: "1. Raw HTTP Message & Header Categories",
+        body: "Headers fall into 4 buckets: Request Headers (Authorization, User-Agent, Accept), Representational Headers (Content-Type, Content-Encoding), General Headers (Cache-Control, Connection), and Security Headers (Strict-Transport-Security, CSP).",
+        code: `POST /api/v1/orders HTTP/1.1\nHost: api.example.com\nAuthorization: Bearer eyJhbGci...\nAccept: application/json\nAccept-Encoding: gzip, br\nContent-Type: application/json\nIdempotency-Key: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\n\n{"itemId": 42, "qty": 2}`
       },
       {
-        heading: "2. HTTP Methods Express Intent & Idempotency",
+        heading: "2. CORS: Simple vs Preflight Requests",
+        body: "Browsers enforce Same-Origin Policy. Simple GET/POST requests with standard headers go straight through, but any request with Authorization, custom headers, or Content-Type: application/json triggers a browser Preflight OPTIONS request first. Your server must reply with Access-Control-Allow-Origin and Allowed-Headers."
+      },
+      {
+        heading: "3. HTTP Caching, Compression & HTTP/1.1 vs 2.0 vs 3.0",
         bullets: [
-          "GET: Fetch resource. Must be Safe (no side effects) and Idempotent (calling 10x = same result).",
-          "POST: Create a new resource or trigger a non-idempotent action.",
-          "PUT: Full replacement of a resource at a known URI (Idempotent).",
-          "PATCH: Partial update of specific fields.",
-          "DELETE: Remove a resource (Idempotent — deleting twice still leaves it deleted)."
+          "HTTP Caching: Cache-Control: max-age=3600 caches on client/CDN; ETag lets clients send If-None-Match so the server replies 304 Not Modified with zero body.",
+          "Compression: Negotiated via Accept-Encoding / Content-Encoding — gzip, deflate, and Brotli (br, best compression for text/JSON).",
+          "HTTP/1.1 (head-of-line blocking, 6 TCP connections) -> HTTP/2.0 (binary framing, multiplexing streams over 1 TCP connection, header compression) -> HTTP/3.0 (QUIC over UDP, eliminates TCP head-of-line blocking).",
+          "Keep-Alive (Persistent Connections) reuses TCP + TLS sockets across requests."
         ]
-      },
-      {
-        heading: "3. Status Codes That Actually Matter",
-        bullets: [
-          "2xx: 200 OK, 201 Created (return Location/created object), 202 Accepted (queued async job), 204 No Content (DELETE).",
-          "4xx (Client's fault): 400 Bad Request (malformed), 401 Unauthorized (not logged in), 403 Forbidden (logged in, no permission), 404 Not Found, 409 Conflict (duplicate email/version mismatch), 422 Unprocessable Entity (validation), 429 Too Many Requests.",
-          "5xx (Server's fault): 500 Internal Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout."
-        ]
-      },
-      {
-        heading: "4. Keep-Alive & Statelessness",
-        body: "HTTP is stateless — the server forgets you after sending the response (which is why we use cookies/tokens). However, HTTP/1.1 Keep-Alive reuses the underlying TCP connection across multiple requests so you don't pay the TCP + TLS handshake latency on every API call."
       }
     ],
-    gotcha: "Returning 200 OK with {error: 'something failed'} breaks monitoring, browser caching, and client retry logic. Always use accurate HTTP status codes."
+    gotcha: "401 Unauthorized means Unauthenticated (missing/invalid token); 403 Forbidden means Unauthorized (logged in, but no permission)."
   },
   "routing-static-dynamic-query-versioning": {
     summary: "Routing is the dispatch table of your backend: it inspects the HTTP Method + URL Path and routes the request to the matching handler function.",
@@ -175,7 +206,18 @@ window.BACKEND_HANDBOOK = {
     gotcha: "Allowing unknown JSON fields to pass straight into ORM .update(req.body) lets attackers overwrite protected columns like isAdmin=true or balance=99999."
   },
   "controllers-services-repositories-middlewares": {
-    summary: "Clean layered architecture separates HTTP concerns from business rules and database SQL so your codebase stays maintainable and testable at scale.",
+    summary: "Clean layered architecture separates HTTP transport from business rules and database SQL so your codebase stays maintainable and testable at scale.",
+    diagram: `<svg viewBox="0 0 740 110" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="25" width="115" height="55" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="26" y="57" fill="#4edea3">Middleware</text>
+      <path d="M125 52 L148 52" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="150" y="25" width="115" height="55" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="168" y="57" fill="#e5e1e4">Controller</text>
+      <path d="M265 52 L288 52" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="290" y="25" width="115" height="55" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="318" y="57" fill="#ffb95f">Service</text>
+      <path d="M405 52 L428 52" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="430" y="25" width="125" height="55" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="450" y="57" fill="#e5e1e4">Repository</text>
+      <path d="M555 52 L578 52" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="580" y="25" width="140" height="55" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="615" y="57" fill="#4edea3">Postgres</text>
+    </svg>`,
     sections: [
       {
         heading: "1. The 4 Layers + Request Context",
@@ -260,6 +302,15 @@ window.BACKEND_HANDBOOK = {
   },
   "task-queues-and-background-jobs": {
     summary: "A background job is any work executed outside the HTTP request-response cycle so the user gets an instant response while heavy/flaky work runs reliably in workers.",
+    diagram: `<svg viewBox="0 0 740 115" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="25" width="115" height="55" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="32" y="57" fill="#e5e1e4">API (202)</text>
+      <path d="M125 52 L160 52" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="162" y="25" width="150" height="55" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="180" y="50" fill="#ffb95f">Queue (Redis/SQS)</text><text x="180" y="66" fill="#c4c7c9">at-least-once</text>
+      <path d="M312 52 L350 52" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="352" y="25" width="150" height="55" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="372" y="50" fill="#4edea3">Worker Pool</text><text x="372" y="66" fill="#c4c7c9">backoff + jitter</text>
+      <path d="M502 52 L540 52" stroke="#ffb4ab" stroke-width="1.5"/>
+      <rect x="542" y="25" width="180" height="55" rx="6" fill="#1c1b1d" stroke="#ffb4ab"/><text x="562" y="50" fill="#ffb4ab">Dead Letter Queue</text><text x="562" y="66" fill="#c4c7c9">after N retries</text>
+    </svg>`,
     sections: [
       {
         heading: "1. Why & How Queues Work",
@@ -421,6 +472,14 @@ window.BACKEND_HANDBOOK = {
   },
   "object-storage-s3-internals": {
     summary: "Never store user uploads (images, PDFs, videos) on local server disk or inside Postgres BLOBs. Use Object Storage (AWS S3, GCS, Cloudflare R2).",
+    diagram: `<svg viewBox="0 0 740 125" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="12" y="25" width="130" height="70" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="45" y="63" fill="#e5e1e4">CLIENT</text>
+      <path d="M142 40 L310 40" stroke="#8e9193" stroke-width="1.5"/><text x="155" y="34" fill="#c4c7c9">1. POST /presign</text>
+      <path d="M310 58 L142 58" stroke="#4edea3" stroke-width="1.5"/><text x="155" y="73" fill="#4edea3">2. Signed URL (60s)</text>
+      <rect x="312" y="20" width="140" height="60" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="348" y="54" fill="#e5e1e4">BACKEND</text>
+      <path d="M142 90 L570 90" stroke="#ffb95f" stroke-width="1.5"/><text x="275" y="106" fill="#ffb95f">3. Direct PUT bytes (500MB) -&gt; S3</text>
+      <rect x="572" y="45" width="145" height="60" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="605" y="79" fill="#ffb95f">S3 BUCKET</text>
+    </svg>`,
     sections: [
       {
         heading: "1. The Pre-Signed URL Upload Pattern",
@@ -468,14 +527,23 @@ window.BACKEND_HANDBOOK = {
     gotcha: "WebSockets are stateful and hold open OS file descriptors. Always implement ping/pong heartbeats to clean up dead half-open connections."
   },
   "testing-for-backend-engineers": {
-    summary: "Tests let you refactor and deploy on Fridays without fear. A good backend test suite verifies business logic, SQL queries, and auth boundaries.",
+    summary: "Tests let you refactor and deploy on Fridays without fear. Beyond Unit/Integration/E2E, production teams measure code quality with Cyclomatic Complexity and Maintainability Index.",
     sections: [
       {
-        heading: "1. The Backend Testing Pyramid",
+        heading: "1. The Full Backend Testing Spectrum",
         bullets: [
-          "Unit Tests (Fast, Many): Test pure Service logic by mocking Repository/external API interfaces.",
-          "Integration Tests (High Value): Hit real Postgres & Redis (via Docker / Testcontainers) to catch broken SQL, migrations, and serialization.",
-          "End-to-End (Few, Critical): Test full HTTP flows for signup, checkout, and auth."
+          "Unit Tests: Fast, isolated tests of pure Service logic by mocking external APIs/repositories.",
+          "Integration Tests: Run against real Postgres & Redis (Docker/Testcontainers) to catch SQL, migration, and serialization bugs.",
+          "End-to-End (E2E) & Functional: Verify complete user workflows (signup -> checkout -> webhook).",
+          "Regression, Performance/Load/Stress & Security Tests: Catch re-introduced bugs, find breaking QPS thresholds, and test IDOR/SQLi boundaries.",
+          "TDD (Red -> Green -> Refactor) + CI Automation: Run linting, formatting, and test suites on every PR before merge."
+        ]
+      },
+      {
+        heading: "2. Code Quality Metrics",
+        bullets: [
+          "Cyclomatic Complexity: Counts the number of independent execution paths (if/else/loops) through a function. High complexity = hard to test and bug-prone.",
+          "Maintainability Index: Composite score combining cyclomatic complexity, lines of code, and Halstead volume to quantify how easy code is to maintain."
         ]
       }
     ],
@@ -497,43 +565,61 @@ window.BACKEND_HANDBOOK = {
     gotcha: "Writing logs to local rotating files inside ephemeral containers loses logs whenever a pod restarts."
   },
   "openapi-universal-contract": {
-    summary: "OpenAPI (Swagger) is a standardized JSON/YAML spec that describes every endpoint, request body, response shape, and auth scheme of your REST API.",
+    summary: "OpenAPI (formerly Swagger) is a standardized JSON/YAML contract describing every endpoint, parameter, schema, and security scheme of your REST API.",
     sections: [
       {
-        heading: "1. Why Teams Love OpenAPI",
+        heading: "1. Document Structure & API-First Development",
         bullets: [
-          "Single Source of Truth: Frontend, mobile, and QA teams don't have to guess field types or read backend code.",
-          "Automation: Auto-generate interactive Swagger/Scalar docs, TypeScript client SDKs, and request validation.",
-          "Code-First (e.g. FastAPI + Pydantic): Your Python type hints automatically generate the OpenAPI spec so docs never go out of sync."
+          "Swagger -> OpenAPI 3.0 & 3.1: OpenAPI 3.1 aligns fully with JSON Schema.",
+          "Anatomy of an OpenAPI Doc: Metadata (info/servers) -> Paths (endpoints & methods) -> Parameters -> Request/Response Schemas -> Components (reusable models) -> Security Definitions (Bearer JWT/OAuth2).",
+          "API-First Development: Write and agree on the OpenAPI spec FIRST before writing backend or frontend code — teams build in parallel using mock servers, Swagger UI, Postman, and auto-generated typed client SDKs."
         ]
       }
     ],
-    gotcha: "Manually maintaining a separate YAML OpenAPI file almost always drifts from actual code — generate it from your validation schemas."
+    gotcha: "Manually maintaining a separate YAML OpenAPI file almost always drifts from actual code — generate it from your validation schemas (e.g. FastAPI + Pydantic)."
   },
   "webhooks-how-the-server-calls-you": {
-    summary: "Webhooks are 'reverse APIs' — instead of you polling Stripe or GitHub every second, their server sends an HTTP POST to your endpoint when an event happens.",
+    summary: "Webhooks are 'reverse APIs' — instead of your server polling Stripe or GitHub in a loop, their server pushes an HTTP POST to your webhook URL when an event triggers.",
+    diagram: `<svg viewBox="0 0 740 110" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="25" width="150" height="55" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="24" y="50" fill="#ffb95f">Provider (Stripe)</text><text x="24" y="66" fill="#c4c7c9">HMAC-SHA256 sig</text>
+      <path d="M160 45 L300 45" stroke="#ffb95f" stroke-width="1.5"/><text x="172" y="38" fill="#c4c7c9">POST /webhook</text>
+      <path d="M300 62 L160 62" stroke="#4edea3" stroke-width="1.5"/><text x="175" y="76" fill="#4edea3">Fast 200 OK</text>
+      <rect x="302" y="25" width="190" height="55" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="320" y="50" fill="#4edea3">Verify Sig + Enqueue</text><text x="320" y="66" fill="#c4c7c9">idempotent event_id</text>
+      <path d="M492 52 L540 52" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="542" y="25" width="180" height="55" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="562" y="57" fill="#e5e1e4">Async Worker</text>
+    </svg>`,
     sections: [
       {
-        heading: "1. Implementing Production-Safe Webhooks",
+        heading: "1. Key Components & Production Best Practices",
         bullets: [
-          "Verify Signatures: Compute HMAC-SHA256 over the raw request body using your shared webhook secret and compare with constant-time equality.",
-          "Fast 200 OK + Queue: Acknowledge within < 1–2 seconds and push heavy DB/email work to a background queue, or the provider will mark your endpoint failed and retry.",
-          "Idempotency: Providers retry on timeouts — store processed event_id values so duplicate deliveries don't trigger duplicate actions."
+          "Polling (client-initiated, wastes requests) vs Webhooks (server-initiated push).",
+          "Verify Signatures: Compute HMAC-SHA256 over the raw request body bytes using your webhook secret.",
+          "Fast 200 OK + Retry Logic: Respond 200 OK immediately and push heavy work to a queue; store event_id to handle duplicate retries idempotently.",
+          "Local Testing: Use ngrok (or Cloudflare Tunnel) to expose localhost to Stripe, GitHub, Slack, Discord, or Twilio webhooks."
         ]
       }
     ],
     gotcha: "Parsing JSON and re-stringifying it before HMAC verification breaks signature checks due to whitespace/key-order changes — always verify against the raw body bytes."
   },
   "devops-for-backend-engineers": {
-    summary: "Shipping code reliably from your laptop to users: containers, reverse proxies, CI/CD, health checks, and zero-downtime deployment strategies.",
+    summary: "Shipping code reliably from your laptop to users: Docker containers, Kubernetes orchestration, IaC, CI/CD, health probes, and zero-downtime deployment strategies.",
+    diagram: `<svg viewBox="0 0 740 110" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="25" width="120" height="55" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="26" y="57" fill="#e5e1e4">Git Push / PR</text>
+      <path d="M130 52 L165 52" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="167" y="25" width="150" height="55" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="182" y="50" fill="#4edea3">CI: Lint &amp; Test</text><text x="182" y="66" fill="#c4c7c9">Build Docker Image</text>
+      <path d="M317 52 L352 52" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="354" y="25" width="170" height="55" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="368" y="50" fill="#ffb95f">CD: Blue-Green /</text><text x="368" y="66" fill="#c4c7c9">Rolling / Canary</text>
+      <path d="M524 52 L558 52" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="560" y="25" width="165" height="55" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="576" y="50" fill="#4edea3">Prod (K8s/ALB)</text><text x="576" y="66" fill="#c4c7c9">/healthz &amp; /readyz</text>
+    </svg>`,
     sections: [
       {
-        heading: "1. Containers, CI/CD & Rollouts",
+        heading: "1. CI/CD, IaC & Deployment Strategies",
         bullets: [
-          "Docker: Packages your app + exact runtime + OS libs so 'works on my machine' works in prod.",
-          "CI/CD: Automated lint, tests, and image build on every PR; automated rollout on merge.",
-          "Deployment Strategies: Rolling (replace instances gradually), Blue-Green (instant traffic switch between two envs), Canary (route 5% traffic first to catch errors).",
-          "Health Probes: Liveness (/healthz: is the process alive?) vs Readiness (/readyz: is DB connected and ready to serve traffic?)."
+          "CI vs Continuous Delivery vs Continuous Deployment: CI tests/builds on every PR; Delivery prepares prod-ready artifacts; Deployment ships automatically on green builds.",
+          "Containers & IaC: Docker packages app + runtime; Kubernetes orchestrates containers; Infrastructure-as-Code (Terraform) versions cloud resources.",
+          "Deployment Strategies: Rolling (replace pods gradually), Blue-Green (two identical envs, instant LB switch & instant rollback), Canary (route 5% traffic first).",
+          "Health Probes: Liveness (/healthz: is process alive?) vs Readiness (/readyz: is DB connected and ready for traffic?)."
         ]
       }
     ],

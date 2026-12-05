@@ -393,6 +393,7 @@
             <div class="font-label-sm text-label-sm text-on-surface-variant uppercase mb-1">1. Core Mental Model (Why It Exists)</div>
             <p class="text-on-surface m-0" id="reader-summary"></p>
           </div>
+          <div id="reader-diagram" class="hidden rounded-lg bg-surface-container-lowest border border-outline-variant p-space-md overflow-x-auto"></div>
           <div id="reader-sections" class="space-y-space-md"></div>
           <div class="p-space-md rounded-lg bg-tertiary-fixed-dim/10 border border-tertiary-fixed-dim/25">
             <div class="font-label-sm text-label-sm text-tertiary-fixed-dim uppercase mb-1">3. Production Pitfall / Interview Gotcha</div>
@@ -1546,6 +1547,14 @@ function renderBackendHandbook() {
   document.getElementById("reader-chapter-num").textContent = `Video ${String(idx + 1).padStart(2, "0")} of ${total}`;
   document.getElementById("reader-chapter-title").textContent = ch.title;
   document.getElementById("reader-summary").textContent = note.summary;
+  const diagEl = document.getElementById("reader-diagram");
+  if (note.diagram) {
+    diagEl.classList.remove("hidden");
+    diagEl.innerHTML = `<div class="font-label-sm text-label-sm text-secondary uppercase mb-2">Architecture &amp; Flow Diagram</div>${note.diagram}`;
+  } else {
+    diagEl.classList.add("hidden");
+    diagEl.innerHTML = "";
+  }
   document.getElementById("reader-sections").innerHTML = (note.sections || []).map(sec => `
     <div class="space-y-2">
       <h3 class="font-headline-sm text-headline-sm text-on-surface">${sec.heading}</h3>

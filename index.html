@@ -1709,58 +1709,62 @@ function renderLC() {
   }
 }
 
+let lcFetching = false;
 async function fetchLCStats() {
-  if (!state.lcUser) return;
+  if (!state.lcUser || lcFetching) return;
+  lcFetching = true;
   const el = document.getElementById("lc-stats-body");
-  el.innerHTML = `<span class="font-label-sm text-on-surface-variant">Fetching @${state.lcUser}...</span>`;
+  if (!state.lcStats) {
+    el.innerHTML = `<span class="font-label-sm text-on-surface-variant">Fetching @${state.lcUser}...</span>`;
+  }
   const user = encodeURIComponent(state.lcUser);
-  try {
-    let data = null;
+  const endpoints = [
+    `https://leetscan.vercel.app/${user}`,
+    `https://leetcode-api-faisalshohag.vercel.app/${user}`,
+    `https://alfa-leetcode-api.onrender.com/${user}/solved`
+  ];
+  let data = null;
+  for (const url of endpoints) {
     try {
-      const r1 = await fetch(`https://leetcode-api-faisalshohag.vercel.app/${user}`);
-      if (r1.ok) {
-        const d1 = await r1.json();
-        if (d1 && typeof d1.totalSolved === "number") data = d1;
+      const r = await fetch(url);
+      if (!r.ok) continue;
+      const d = await r.json();
+      if (d && typeof d.totalSolved === "number") { data = d; break; }
+      if (d && typeof d.solvedProblem === "number") {
+        data = {
+          totalSolved: d.solvedProblem,
+          easySolved: d.easySolved,
+          mediumSolved: d.mediumSolved,
+          hardSolved: d.hardSolved
+        };
+        break;
       }
     } catch {}
-    if (!data) {
-      const r2 = await fetch(`https://alfa-leetcode-api.onrender.com/${user}/solved`);
-      if (r2.ok) {
-        const d2 = await r2.json();
-        if (d2 && typeof d2.solvedProblem === "number") {
-          data = {
-            totalSolved: d2.solvedProblem,
-            easySolved: d2.easySolved,
-            mediumSolved: d2.mediumSolved,
-            hardSolved: d2.hardSolved
-          };
-        }
-      }
-    }
-    if (data) {
-      const seenRecent = new Set();
-      const recent = (data.recentSubmissions || [])
-        .filter(x => x.statusDisplay === "Accepted" && !seenRecent.has(x.titleSlug) && seenRecent.add(x.titleSlug))
-        .slice(0, 4)
-        .map(x => ({ title: x.title, slug: x.titleSlug }));
-      state.lcStats = {
-        totalSolved: data.totalSolved,
-        easySolved: data.easySolved,
-        mediumSolved: data.mediumSolved,
-        hardSolved: data.hardSolved,
-        totalEasy: data.totalEasy || 900,
-        totalMedium: data.totalMedium || 2000,
-        totalHard: data.totalHard || 900,
-        ranking: data.ranking || null,
-        recent
-      };
-      saveState();
-      renderLC();
-    } else {
-      el.innerHTML = `<span class="font-label-sm text-error">User "@${state.lcUser}" not found on LeetCode.</span>`;
-    }
-  } catch {
-    el.innerHTML = `<span class="font-label-sm text-on-surface-variant">LC API unavailable. <a class="underline text-on-surface" href="https://leetcode.com/u/${user}/" target="_blank">Open Profile</a></span>`;
+  }
+  lcFetching = false;
+  if (data) {
+    const seenRecent = new Set();
+    const recent = (data.recentSubmissions || [])
+      .filter(x => x.statusDisplay === "Accepted" && !seenRecent.has(x.titleSlug) && seenRecent.add(x.titleSlug))
+      .slice(0, 4)
+      .map(x => ({ title: x.title, slug: x.titleSlug }));
+    state.lcStats = {
+      totalSolved: data.totalSolved,
+      easySolved: data.easySolved,
+      mediumSolved: data.mediumSolved,
+      hardSolved: data.hardSolved,
+      totalEasy: data.totalEasy || 900,
+      totalMedium: data.totalMedium || 2000,
+      totalHard: data.totalHard || 900,
+      ranking: data.ranking || null,
+      recent
+    };
+    saveState();
+    renderLC();
+  } else if (state.lcStats) {
+    renderLC();
+  } else {
+    el.innerHTML = `<span class="font-label-sm text-on-surface-variant">LC API rate-limited (429). Wait a minute or <a class="underline text-on-surface" href="https://leetcode.com/u/${user}/" target="_blank">Open Profile</a></span>`;
   }
 }
 

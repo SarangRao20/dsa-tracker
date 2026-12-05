@@ -152,6 +152,17 @@ window.BACKEND_HANDBOOK = {
   },
   "routing-static-dynamic-query-versioning": {
     summary: "Routing maps (HTTP Method + URL Path) to the exact server-side handler. Good routing makes your API self-documenting, groupable by permissions, and safe to evolve over time.",
+    diagram: `<svg viewBox="0 0 740 120" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="25" width="185" height="70" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="24" y="50" fill="#4edea3" font-weight="700">GET /api/v1/users/42</text><text x="24" y="70" fill="#c4c7c9">?page=2&amp;limit=20</text>
+      <path d="M195 60 L235 60" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="238" y="15" width="235" height="90" rx="6" fill="#1c1b1d" stroke="#ffb95f"/>
+      <text x="252" y="38" fill="#ffb95f" font-weight="700">Router Dispatch Order</text>
+      <text x="252" y="58" fill="#e5e1e4">1. Static (/users/me)</text>
+      <text x="252" y="75" fill="#c4c7c9">2. Dynamic (/users/:id)</text>
+      <text x="252" y="92" fill="#ffb4ab">3. Catch-all (/* -&gt; 404)</text>
+      <path d="M473 60 L513 60" stroke="#4edea3" stroke-width="1.5"/>
+      <rect x="515" y="25" width="210" height="70" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="530" y="52" fill="#e5e1e4">Route Group (/v1)</text><text x="530" y="72" fill="#c4c7c9">Shared Auth + RateLimit</text>
+    </svg>`,
     sections: [
       {
         heading: "1. All Route Types in Production",
@@ -171,10 +182,18 @@ window.BACKEND_HANDBOOK = {
         ]
       }
     ],
+    experience: "Sriniously's Real Talk: Route versioning (/v1 -> /v2) isn't just for breaking JSON changes — teams mostly use it when migrating an entire endpoint's tech stack or database behind the scenes so old mobile apps keep working until deprecated.",
     gotcha: "Always register static routes (/books/featured) BEFORE dynamic routes (/books/:id), otherwise 'featured' gets matched as :id."
   },
   "serialization-and-deserialization": {
     summary: "Serialization converts in-memory objects into a domain-agnostic and language-agnostic format so different machines (Python backend, JS browser, Go microservice) can communicate over HTTP, WebSockets, or gRPC, or persist to SQL/NoSQL DBs.",
+    diagram: `<svg viewBox="0 0 740 115" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="25" width="150" height="65" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="24" y="52" fill="#4edea3">Python Dict</text><text x="24" y="70" fill="#c4c7c9">In-Memory RAM</text>
+      <path d="M160 57 L225 57" stroke="#ffb95f" stroke-width="1.5"/><text x="166" y="48" fill="#ffb95f">Serialize</text>
+      <rect x="228" y="25" width="250" height="65" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="242" y="50" fill="#e5e1e4">Wire Bytes (JSON / Protobuf)</text><text x="242" y="70" fill="#c4c7c9">0101010... over TCP/HTTP/gRPC</text>
+      <path d="M478 57 L548 57" stroke="#4edea3" stroke-width="1.5"/><text x="484" y="48" fill="#4edea3">Deser.</text>
+      <rect x="550" y="25" width="175" height="65" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="565" y="52" fill="#4edea3">JS Object / Go Struct</text><text x="565" y="70" fill="#c4c7c9">Client / Microservice</text>
+    </svg>`,
     sections: [
       {
         heading: "1. Text-Based vs Binary Serialization",
@@ -239,6 +258,16 @@ window.BACKEND_HANDBOOK = {
   },
   "validations-and-transformations": {
     summary: "Data integrity and security start at the API boundary. Validations reject bad data early; Transformations normalize messy client inputs before business logic touches them.",
+    diagram: `<svg viewBox="0 0 740 115" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="25" width="175" height="65" rx="6" fill="#1c1b1d" stroke="#ffb4ab"/><text x="24" y="50" fill="#ffb4ab">Raw Client Input</text><text x="24" y="70" fill="#c4c7c9">" Alice@GMAIL.com "</text>
+      <path d="M185 57 L225 57" stroke="#8e9193" stroke-width="1.5"/>
+      <rect x="228" y="20" width="250" height="75" rx="6" fill="#1c1b1d" stroke="#4edea3"/>
+      <text x="242" y="42" fill="#4edea3" font-weight="700">Validation &amp; Transform</text>
+      <text x="242" y="60" fill="#e5e1e4">1. Type + Syntactic (400/422)</text>
+      <text x="242" y="78" fill="#c4c7c9">2. Trim + Lowercase + Strip extras</text>
+      <path d="M478 57 L518 57" stroke="#4edea3" stroke-width="1.5"/>
+      <rect x="520" y="25" width="205" height="65" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="535" y="50" fill="#ffb95f">Service Layer</text><text x="535" y="70" fill="#c4c7c9">Semantic DB rules</text>
+    </svg>`,
     sections: [
       {
         heading: "1. Syntactic vs Semantic Validation",
@@ -302,7 +331,8 @@ window.BACKEND_HANDBOOK = {
         code: `// Consistent Error Envelope across ALL endpoints\n{\n  "error": {\n    "code": "VALIDATION_ERROR",\n    "message": "Invalid input parameters",\n    "details": [{ "field": "email", "reason": "must be valid email" }]\n  }\n}`
       }
     ],
-    gotcha: "Returning unbounded arrays from GET endpoints or inconsistent error shapes across endpoints forces frontend/mobile devs to write brittle hacks."
+    experience: "Sriniously's Real Talk: Don't guess where your latency is coming from — profile first! 80% of slow APIs are unindexed WHERE clauses, N+1 SQL loops, or synchronous 3rd-party HTTP calls, not language speed.",
+    gotcha: "Never return unbounded arrays from GET endpoints or inconsistent error shapes across endpoints forces frontend/mobile devs to write brittle hacks."
   },
   "mastering-databases-with-postgres": {
     summary: "Handling databases is the single most frequent operation in backend engineering. Understanding SQL vs NoSQL trade-offs, Enums, Foreign Key cascades, Indexes, ACID/MVCC, and Connection Pooling separates junior CRUD devs from senior engineers.",
@@ -337,6 +367,7 @@ window.BACKEND_HANDBOOK = {
         code: `EXPLAIN ANALYZE SELECT * FROM projects WHERE owner_id = 42 AND status = 'ACTIVE';`
       }
     ],
+    experience: "Sriniously's Real Talk: In real backends, database operations are what you write and debug every single day. Learning FK cascades, Enums, and EXPLAIN ANALYZE once saves you from years of silent data corruption and slow queries.",
     gotcha: "Every index speeds up reads but slows down INSERT/UPDATE/DELETE (all indexes must be updated). Never blindly index every column."
   },
   "caching-internals-and-patterns": {
@@ -454,6 +485,13 @@ window.BACKEND_HANDBOOK = {
   },
   "production-grade-configuration-management": {
     summary: "Configuration is your app's DNA — it controls how the exact same codebase behaves across local dev, staging, and production without changing a single line of code.",
+    diagram: `<svg viewBox="0 0 740 115" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="20" width="200" height="75" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="24" y="45" fill="#4edea3" font-weight="700">1. Same App Artifact</text><text x="24" y="65" fill="#c4c7c9">Docker Image / Git SHA</text><text x="24" y="82" fill="#c4c7c9">Zero hardcoded secrets</text>
+      <path d="M210 57 L255 57" stroke="#ffb95f" stroke-width="1.5"/>
+      <rect x="258" y="20" width="215" height="75" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="272" y="45" fill="#ffb95f" font-weight="700">2. Env / Secret Manager</text><text x="272" y="65" fill="#e5e1e4">DEV | STAGING | PROD</text><text x="272" y="82" fill="#c4c7c9">Fail fast if missing</text>
+      <path d="M473 57 L518 57" stroke="#4edea3" stroke-width="1.5"/>
+      <rect x="520" y="20" width="205" height="75" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="534" y="45" fill="#e5e1e4" font-weight="700">3. Feature Flags</text><text x="534" y="65" fill="#c4c7c9">Toggle features live</text><text x="534" y="82" fill="#c4c7c9">without redeploying</text>
+    </svg>`,
     sections: [
       {
         heading: "1. Rules of Prod Config",
@@ -469,6 +507,11 @@ window.BACKEND_HANDBOOK = {
   },
   "logging-monitoring-and-observability": {
     summary: "Logging records discrete events, Monitoring tracks aggregate health metrics & alerts, and Observability lets you debug unknown unknowns across distributed services.",
+    diagram: `<svg viewBox="0 0 740 120" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="20" width="225" height="80" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="24" y="42" fill="#4edea3" font-weight="700">1. Structured Logs</text><text x="24" y="62" fill="#e5e1e4">JSON + requestId to stdout</text><text x="24" y="80" fill="#c4c7c9">ELK / Loki / Datadog</text>
+      <rect x="255" y="20" width="225" height="80" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="270" y="42" fill="#ffb95f" font-weight="700">2. Metrics (RED)</text><text x="270" y="62" fill="#e5e1e4">Rate, Errors, p95/p99</text><text x="270" y="80" fill="#c4c7c9">Prometheus + Grafana</text>
+      <rect x="500" y="20" width="225" height="80" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="515" y="42" fill="#e5e1e4" font-weight="700">3. Distributed Traces</text><text x="515" y="62" fill="#e5e1e4">traceId across services</text><text x="515" y="80" fill="#c4c7c9">OpenTelemetry / Jaeger</text>
+    </svg>`,
     sections: [
       {
         heading: "1. The Three Pillars",
@@ -511,6 +554,12 @@ window.BACKEND_HANDBOOK = {
   },
   "backend-security-everything-you-need": {
     summary: "Security is the one domain where a single oversight has catastrophic, irreversible impact on your company. Defend in depth across SQL/Shell inputs, password hashing, XSS/cookies, rate limiting, and object/function-level authorization.",
+    diagram: `<svg viewBox="0 0 740 120" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="20" width="165" height="80" rx="6" fill="#1c1b1d" stroke="#ffb4ab"/><text x="24" y="42" fill="#ffb4ab" font-weight="700">1. Input Boundary</text><text x="24" y="62" fill="#e5e1e4">SQLi: Parameterized</text><text x="24" y="80" fill="#c4c7c9">Cmd: Array args</text>
+      <rect x="195" y="20" width="165" height="80" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="209" y="42" fill="#ffb95f" font-weight="700">2. Auth &amp; Passwords</text><text x="209" y="62" fill="#e5e1e4">Argon2/bcrypt + Salt</text><text x="209" y="80" fill="#c4c7c9">HttpOnly + CSP</text>
+      <rect x="380" y="20" width="165" height="80" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="394" y="42" fill="#4edea3" font-weight="700">3. Authorization</text><text x="394" y="62" fill="#e5e1e4">IDOR (Object owner)</text><text x="394" y="80" fill="#c4c7c9">BFLA (Admin role)</text>
+      <rect x="565" y="20" width="160" height="80" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="579" y="42" fill="#e5e1e4" font-weight="700">4. Edge Defense</text><text x="579" y="62" fill="#e5e1e4">Rate Limit (429)</text><text x="579" y="80" fill="#c4c7c9">TLS + Strict CORS</text>
+    </svg>`,
     sections: [
       {
         heading: "1. Injection Attacks (SQLi & Command Injection)",
@@ -679,6 +728,11 @@ window.BACKEND_HANDBOOK = {
   },
   "testing-for-backend-engineers": {
     summary: "Tests let you refactor and deploy on Fridays without fear. Beyond Unit/Integration/E2E, production teams measure code quality with Cyclomatic Complexity and Maintainability Index.",
+    diagram: `<svg viewBox="0 0 740 120" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="20" width="220" height="80" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="24" y="42" fill="#4edea3" font-weight="700">Unit Tests (Fast, Many)</text><text x="24" y="62" fill="#e5e1e4">Pure Service logic + Mocks</text><text x="24" y="80" fill="#c4c7c9">Runs in milliseconds</text>
+      <rect x="255" y="20" width="225" height="80" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="270" y="42" fill="#ffb95f" font-weight="700">Integration (High ROI)</text><text x="270" y="62" fill="#e5e1e4">Real Postgres + Redis</text><text x="270" y="80" fill="#c4c7c9">Catches SQL &amp; JSON bugs</text>
+      <rect x="505" y="20" width="220" height="80" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="520" y="42" fill="#e5e1e4" font-weight="700">E2E, Load &amp; Security</text><text x="520" y="62" fill="#e5e1e4">Critical flows + k6</text><text x="520" y="80" fill="#c4c7c9">Cyclomatic Complexity</text>
+    </svg>`,
     sections: [
       {
         heading: "1. The Full Backend Testing Spectrum",
@@ -717,6 +771,13 @@ window.BACKEND_HANDBOOK = {
   },
   "openapi-universal-contract": {
     summary: "OpenAPI (formerly Swagger) is a standardized JSON/YAML contract describing every endpoint, parameter, schema, and security scheme of your REST API.",
+    diagram: `<svg viewBox="0 0 740 115" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="10" y="20" width="215" height="75" rx="6" fill="#1c1b1d" stroke="#4edea3"/><text x="24" y="45" fill="#4edea3" font-weight="700">OpenAPI 3.1 Spec</text><text x="24" y="65" fill="#e5e1e4">Paths, Schemas, Auth</text><text x="24" y="82" fill="#c4c7c9">Single Source of Truth</text>
+      <path d="M225 57 L270 57" stroke="#ffb95f" stroke-width="1.5"/>
+      <rect x="273" y="20" width="215" height="75" rx="6" fill="#1c1b1d" stroke="#ffb95f"/><text x="287" y="45" fill="#ffb95f" font-weight="700">Parallel Dev</text><text x="287" y="65" fill="#e5e1e4">Swagger UI + Mock Server</text><text x="287" y="82" fill="#c4c7c9">Frontend &amp; Backend sync</text>
+      <path d="M488 57 L533 57" stroke="#4edea3" stroke-width="1.5"/>
+      <rect x="535" y="20" width="190" height="75" rx="6" fill="#1c1b1d" stroke="#444749"/><text x="550" y="45" fill="#e5e1e4" font-weight="700">Codegen &amp; SDKs</text><text x="550" y="65" fill="#c4c7c9">Typed TS/Python clients</text><text x="550" y="82" fill="#c4c7c9">Postman collections</text>
+    </svg>`,
     sections: [
       {
         heading: "1. Document Structure & API-First Development",

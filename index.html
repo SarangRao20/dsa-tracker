@@ -1556,11 +1556,11 @@ function renderBackendHandbook() {
     diagEl.innerHTML = "";
   }
   document.getElementById("reader-sections").innerHTML = (note.sections || []).map(sec => `
-    <div class="space-y-2.5">
+    <div class="space-y-3 pt-2">
       <h3 class="font-headline-sm text-headline-sm text-on-surface">${sec.heading}</h3>
       ${sec.diagram ? `<div class="rounded-lg bg-surface-container-lowest border border-outline-variant p-3 overflow-x-auto">${sec.diagram}</div>` : ""}
-      ${sec.body ? `<p class="text-body-md text-on-surface-variant m-0">${sec.body}</p>` : ""}
-      ${sec.bullets ? `<ul class="list-disc pl-5 space-y-1.5 text-body-md text-on-surface-variant">${sec.bullets.map(b => `<li>${b}</li>`).join("")}</ul>` : ""}
+      ${sec.body ? sec.body.split("\n\n").map(p => `<p class="text-body-lg text-on-surface-variant leading-relaxed m-0">${p}</p>`).join("") : ""}
+      ${sec.bullets ? `<ul class="list-disc pl-5 space-y-2 text-body-md text-on-surface-variant leading-relaxed">${sec.bullets.map(b => `<li>${b}</li>`).join("")}</ul>` : ""}
       ${sec.code ? `<pre class="p-space-md rounded-lg bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-surface overflow-x-auto leading-relaxed">${sec.code.replace(/</g, "&lt;")}</pre>` : ""}
     </div>
   `).join("") + (note.experience ? `

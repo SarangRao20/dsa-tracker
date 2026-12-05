@@ -92,38 +92,48 @@ window.BACKEND_HANDBOOK = {
     gotcha: "Never read a large backend codebase top-to-bottom like a novel — trace one API request from route to DB query."
   },
   "understanding-http-for-backend-engineers": {
-    summary: "HTTP is a stateless request-response protocol built on top of TCP. Every request carries an intent (Method + Path), metadata (Headers), and optional data (Body). Every response carries an outcome (Status Code), metadata, and optional payload.",
-    diagram: `<svg viewBox="0 0 740 140" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
-      <rect x="12" y="25" width="130" height="80" rx="6" fill="#1c1b1d" stroke="#4edea3"/>
-      <text x="35" y="60" fill="#e5e1e4" font-weight="700">BROWSER</text>
-      <text x="25" y="78" fill="#c4c7c9">app.site.com</text>
+    summary: "HTTP is a stateless request-response protocol built on top of TCP (chosen over UDP because HTTP cannot afford lost packets). Statelessness means the server keeps zero memory of past interactions — each request carries all needed context, making it easy to distribute across multiple servers.",
+    diagram: `<svg viewBox="0 0 740 155" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="12" y="25" width="130" height="90" rx="6" fill="#1c1b1d" stroke="#4edea3"/>
+      <text x="35" y="62" fill="#e5e1e4" font-weight="700">BROWSER</text>
+      <text x="25" y="80" fill="#c4c7c9">example.com</text>
       <path d="M145 45 L585 45" stroke="#ffb95f" stroke-width="1.5"/>
-      <text x="210" y="38" fill="#ffb95f">1. Preflight OPTIONS (Origin, Method, Headers)</text>
-      <path d="M585 65 L145 65" stroke="#4edea3" stroke-width="1.5"/>
-      <text x="210" y="60" fill="#4edea3">2. 204 OK (Access-Control-Allow-Origin/Methods)</text>
-      <path d="M145 88 L585 88" stroke="#e5e1e4" stroke-width="1.5"/>
-      <text x="210" y="83" fill="#e5e1e4">3. Actual POST /api/orders + JSON + Auth</text>
-      <rect x="590" y="25" width="135" height="80" rx="6" fill="#1c1b1d" stroke="#444749"/>
-      <text x="615" y="60" fill="#e5e1e4" font-weight="700">BACKEND</text>
-      <text x="605" y="78" fill="#c4c7c9">api.site.com</text>
+      <text x="195" y="38" fill="#ffb95f">1. Preflight OPTIONS (no req/res body)</text>
+      <path d="M585 68 L145 68" stroke="#4edea3" stroke-width="1.5"/>
+      <text x="195" y="62" fill="#4edea3">2. 204 No Content (Allow-Origin/Methods)</text>
+      <path d="M145 95 L585 95" stroke="#e5e1e4" stroke-width="1.5"/>
+      <text x="195" y="89" fill="#e5e1e4">3. Actual PUT/DELETE/POST + Auth + JSON</text>
+      <rect x="590" y="25" width="135" height="90" rx="6" fill="#1c1b1d" stroke="#444749"/>
+      <text x="615" y="62" fill="#e5e1e4" font-weight="700">BACKEND</text>
+      <text x="600" y="80" fill="#c4c7c9">api.example.com</text>
     </svg>`,
     sections: [
       {
-        heading: "1. Raw HTTP Message & Header Categories",
-        body: "Headers fall into 4 buckets: Request Headers (Authorization, User-Agent, Accept), Representational Headers (Content-Type, Content-Encoding), General Headers (Cache-Control, Connection), and Security Headers (Strict-Transport-Security, CSP).",
-        code: `POST /api/v1/orders HTTP/1.1\nHost: api.example.com\nAuthorization: Bearer eyJhbGci...\nAccept: application/json\nAccept-Encoding: gzip, br\nContent-Type: application/json\nIdempotency-Key: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\n\n{"itemId": 42, "qty": 2}`
-      },
-      {
-        heading: "2. CORS: Simple vs Preflight Requests",
-        body: "Browsers enforce Same-Origin Policy. Simple GET/POST requests with standard headers go straight through, but any request with Authorization, custom headers, or Content-Type: application/json triggers a browser Preflight OPTIONS request first. Your server must reply with Access-Control-Allow-Origin and Allowed-Headers."
-      },
-      {
-        heading: "3. HTTP Caching, Compression & HTTP/1.1 vs 2.0 vs 3.0",
+        heading: "1. The 4 Header Categories",
         bullets: [
-          "HTTP Caching: Cache-Control: max-age=3600 caches on client/CDN; ETag lets clients send If-None-Match so the server replies 304 Not Modified with zero body.",
-          "Compression: Negotiated via Accept-Encoding / Content-Encoding — gzip, deflate, and Brotli (br, best compression for text/JSON).",
-          "HTTP/1.1 (head-of-line blocking, 6 TCP connections) -> HTTP/2.0 (binary framing, multiplexing streams over 1 TCP connection, header compression) -> HTTP/3.0 (QUIC over UDP, eliminates TCP head-of-line blocking).",
-          "Keep-Alive (Persistent Connections) reuses TCP + TLS sockets across requests."
+          "Request Headers: User-Agent, Authorization, Cookie, Accept.",
+          "General Headers: Date, Cache-Control, Connection (Keep-Alive vs close).",
+          "Representation Headers: Content-Type, Content-Length, Content-Encoding (gzip, br), ETag.",
+          "Security Headers: Strict-Transport-Security (HSTS), Content-Security-Policy (CSP), X-Frame-Options, X-Content-Type-Options, Set-Cookie."
+        ],
+        code: `POST /api/v1/orders HTTP/1.1\nHost: api.example.com\nAuthorization: Bearer eyJhbGci...\nAccept: application/json\nAccept-Encoding: gzip, br\nContent-Type: application/json\nConnection: keep-alive\n\n{"itemId": 42, "qty": 2}`
+      },
+      {
+        heading: "2. Idempotent vs Non-Idempotent & CORS Preflight Conditions",
+        bullets: [
+          "Idempotent Methods: GET, PUT, DELETE (calling N times leaves server state identical). Non-Idempotent: POST, PATCH (calling twice can create 2 resources or different results).",
+          "Exact 3 Conditions for a CORS Preflight (OPTIONS) Request: (1) Method is NOT GET, POST, or HEAD (e.g. PUT, DELETE); OR (2) Request includes non-simple headers (Authorization, X-Custom-Header); OR (3) Content-Type is anything other than application/x-www-form-urlencoded, multipart/form-data, or text/plain.",
+          "Pro Tool: Use BurpSuite to intercept and visualize raw HTTP methods, headers, and payloads."
+        ]
+      },
+      {
+        heading: "3. Complete Status Code Map & Large Payloads",
+        bullets: [
+          "2xx: 200 OK, 201 Created, 204 No Content (CORS preflight & DELETE).",
+          "3xx: 301 Moved Permanently, 302 Temporary Redirect, 304 Not Modified (ETag/Cache-Control hit).",
+          "4xx: 400 Bad Request, 401 Unauthorized, 403 Forbidden (auth'd but refused), 404 Not Found, 405 Method Not Allowed, 409 Conflict (duplicate folder/resource), 429 Too Many Requests (Rate Limiting).",
+          "5xx: 500 Internal Error, 501 Not Implemented, 502 Bad Gateway (from Proxy/Load Balancer), 503 Unavailable, 504 Gateway Timeout.",
+          "Large Data & Security: Multipart requests use a boundary delimiter for file chunks; Streaming uses Content-Type: text/event-stream; HTTPS = HTTP + TLS (modern replacement for outdated SSL)."
         ]
       }
     ],
@@ -165,24 +175,47 @@ window.BACKEND_HANDBOOK = {
     gotcha: "Never send raw DB models directly to JSON serialization — you risk leaking sensitive columns (password_hash, internal_notes) and hitting circular-reference crashes."
   },
   "authentication-and-authorization": {
-    summary: "Authentication (AuthN) proves who the user is. Authorization (AuthZ) decides what that user is allowed to do.",
+    summary: "Authentication (AuthN) proves 'Who are you?'; Authorization (AuthZ) proves 'What can you do?'. Choosing between Stateful Sessions, Stateless JWTs, API Keys, and OAuth 2.0 / OIDC depends on whether you're serving web browsers, mobile APIs, or third-party integrations.",
+    diagram: `<svg viewBox="0 0 740 155" class="w-full max-w-3xl h-auto" font-family="JetBrains Mono, monospace" font-size="11">
+      <rect x="12" y="15" width="335" height="125" rx="6" fill="#1c1b1d" stroke="#4edea3"/>
+      <text x="25" y="36" fill="#4edea3" font-weight="700">STATEFUL (Web + HttpOnly Cookie)</text>
+      <text x="25" y="56" fill="#e5e1e4">1. Login -&gt; Server stores sessionId in Redis</text>
+      <text x="25" y="74" fill="#c4c7c9">2. Browser gets Set-Cookie (HttpOnly)</text>
+      <text x="25" y="92" fill="#c4c7c9">3. Every req checks Redis -&gt; instant logout</text>
+      <text x="25" y="116" fill="#ffb95f">Cons: Redis lookup latency + replication</text>
+      <rect x="375" y="15" width="350" height="125" rx="6" fill="#1c1b1d" stroke="#ffb95f"/>
+      <text x="388" y="36" fill="#ffb95f" font-weight="700">STATELESS (APIs / Mobile + JWT)</text>
+      <text x="388" y="56" fill="#e5e1e4">1. Login -&gt; Server signs Header.Payload.Sig</text>
+      <text x="388" y="74" fill="#c4c7c9">2. Client sends Authorization: Bearer &lt;jwt&gt;</text>
+      <text x="388" y="92" fill="#c4c7c9">3. Server verifies sig locally (no DB hit)</text>
+      <text x="388" y="116" fill="#ffb4ab">Hybrid: Short-lived JWT + Blacklist in Redis</text>
+    </svg>`,
     sections: [
       {
-        heading: "1. Stateful Sessions vs Stateless JWTs",
+        heading: "1. All 4 Authentication Models",
         bullets: [
-          "Sessions: Server generates a random opaque session_id, stores user data in Redis, and sets an HttpOnly, Secure, SameSite cookie. Instant revocation (just delete key in Redis), tiny cookie size.",
-          "JWT (Header.Payload.Signature): Base64-encoded JSON signed with HMAC/RSA. Server verifies signature without a DB call. Downside: cannot easily revoke before expiry!"
+          "Stateful (Web): Server stores random sessionId in Redis and sets an HttpOnly cookie (JS cannot read it). Pros: centralized control, instant logout/revocation. Cons: Redis dependency & distributed latency.",
+          "Stateless (APIs & Mobile): Signed Base64 JWT (Header: algo/type, Payload: sub/iat/exp, Signature: secret key). Pros: zero DB lookup, portable. Cons: hard to revoke before expiry (solve with Hybrid Blacklist + short expiry).",
+          "API Key Based (Server-to-Server): Easy to generate, machine-to-machine programmatic access, scoped permissions + expiry.",
+          "OAuth 2.0 & OIDC (Third-Party Integrations): Born in 2007 (Google/Twitter) for Delegation — share scoped tokens instead of passwords!"
         ]
       },
       {
-        heading: "2. Access + Refresh Token Pattern",
-        body: "To get JWT speed AND revocability: issue a short-lived Access Token (15 mins) for API calls and a long-lived Refresh Token (7–30 days) stored in DB/Redis. When the access token expires, the client hits /auth/refresh; if a user logs out or is banned, delete the refresh token."
+        heading: "2. OAuth 2.0 Flows & OpenID Connect (OIDC)",
+        bullets: [
+          "Authorization Code Flow -> Server-side apps.",
+          "Implicit Flow -> Browser-based apps (legacy).",
+          "Client Credentials Flow -> Machine-to-Machine interaction.",
+          "Device Code Flow -> Limited-input devices (Smart TVs).",
+          "OIDC (2014): OAuth 2.0 only handled Authorization, not Authentication. OIDC extended OAuth 2.0 by adding an ID Token (JWT containing userId, login time, issuer)."
+        ]
       },
       {
-        heading: "3. RBAC & Ownership (IDOR Prevention)",
+        heading: "3. Critical Security Defenses: Generic Errors & Timing Attacks",
         bullets: [
-          "RBAC: Check role claims (ADMIN, MEMBER) in middleware.",
-          "Object-level AuthZ: Always filter DB queries by owner_id = current_user.id so User A cannot access /orders/123 belonging to User B."
+          "Generic Auth Errors: NEVER return 'User not found' vs 'Incorrect password' — that tells attackers which usernames exist! Always return generic 'Authentication failed'.",
+          "Timing Attacks: Checking password hash (bcrypt/Argon2) takes ~100ms, while 'user not found' returns in 1ms. Attackers measure response time to enumerate valid usernames! Defend with constant-time comparison and dummy password hashing when the user doesn't exist.",
+          "AuthZ (RBAC + Ownership): Always verify resource ownership (IDOR prevention) on every query."
         ]
       }
     ],

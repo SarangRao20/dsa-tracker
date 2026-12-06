@@ -448,6 +448,13 @@
           <span class="material-symbols-outlined">menu_book</span>
           <span>4-Step Loop &amp; Constraints</span>
         </button>
+        <a href="algos.html" class="w-full flex items-center justify-between px-space-sm py-1.5 rounded-lg text-body-sm font-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150">
+          <span class="flex items-center gap-space-sm">
+            <span class="material-symbols-outlined">menu_book</span>
+            <span>Algorithm Guides</span>
+          </span>
+          <span class="material-symbols-outlined text-on-surface-variant" style="font-size:14px;">open_in_new</span>
+        </a>
         <button id="gist-sync-btn" class="w-full flex items-center justify-between px-space-sm py-1.5 rounded-lg text-body-sm font-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
           <span class="flex items-center gap-space-sm">
             <span class="material-symbols-outlined">cloud_sync</span>
@@ -579,9 +586,15 @@
             </div>
             <span class="font-label-sm text-label-sm text-on-surface-variant" id="phase-pct-label">0%</span>
           </div>
-          <h1 class="font-headline-lg-mobile md:font-headline-md text-headline-lg-mobile md:text-headline-md text-on-surface" id="phase-title">
-            Loading...
-          </h1>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h1 class="font-headline-lg-mobile md:font-headline-md text-headline-lg-mobile md:text-headline-md text-on-surface" id="phase-title">
+              Loading...
+            </h1>
+            <a id="phase-algo-guide-link" href="algos.html" class="hidden px-2.5 py-1 rounded-lg border border-outline-variant hover:border-primary/50 font-label-sm text-label-sm text-secondary hover:text-on-surface transition-colors inline-flex items-center gap-1">
+              <span>Read Intuition Guide</span>
+              <span class="material-symbols-outlined" style="font-size:14px;">arrow_forward</span>
+            </a>
+          </div>
           <div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
             <div class="h-full bg-secondary rounded-full transition-all duration-200" id="phase-progress-bar" style="width: 0%;"></div>
           </div>
@@ -1444,257 +1457,6 @@ const ALGO_GROUPS = [
   { group: "Bit & Math", algos: ["Bit Manipulation", "Math / Bit"] }
 ];
 
-const ALGO_APPROACHES = {
-  "HashMap / Hashing": {
-    file: "hashmap_set.py",
-    algos: [
-      ["When to use", "Need O(1) lookup for 'seen before?', complement (target - x), or frequency count."],
-      ["Core idea", "Trade O(N) extra space to turn O(N²) nested loops into a single O(N) pass."]
-    ],
-    template: `seen = {}\nfor i, x in enumerate(nums):\n    if target - x in seen:\n        return [seen[target - x], i]\n    seen[x] = i`
-  },
-  "Prefix Sum": {
-    file: "prefix_sum.py",
-    algos: [
-      ["When to use", "Subarray sum = K, range sum queries, or subarray divisibility."],
-      ["Core idea", "Store prefix_sum counts in HashMap. If (curr - K) appeared before, a valid subarray ends here."]
-    ],
-    template: `seen, pref, ans = {0: 1}, 0, 0\nfor x in nums:\n    pref += x\n    ans += seen.get(pref - k, 0)\n    seen[pref] = seen.get(pref, 0) + 1`
-  },
-  "Kadane's Algorithm": {
-    file: "kadane.py",
-    algos: [
-      ["When to use", "Maximum sum subarray (or max circular subarray / min subarray)."],
-      ["Core idea", "At each element: either extend current subarray (curr + x) or start fresh from x: curr = max(x, curr + x)."]
-    ],
-    template: `curr = best = nums[0]\nfor x in nums[1:]:\n    curr = max(x, curr + x)\n    best = max(best, curr)\nreturn best`
-  },
-  "Two Pointers": {
-    file: "two_pointers.py",
-    algos: [
-      ["When to use", "Sorted array pairs/triplets, palindromes, container/water, or in-place array partition."],
-      ["Core idea", "Place l=0, r=n-1 (or slow/fast). Move the pointer that can improve the answer based on sorted order or condition."]
-    ],
-    template: `l, r = 0, len(nums) - 1\nwhile l < r:\n    s = nums[l] + nums[r]\n    if s == target: return [l, r]\n    if s < target: l += 1\n    else: r -= 1`
-  },
-  "Sliding Window": {
-    file: "sliding_window.py",
-    algos: [
-      ["When to use", "Longest/shortest contiguous subarray or substring satisfying a constraint (at most K, no repeats)."],
-      ["Core idea", "Expand r to include nums[r]; while window is invalid, shrink from l and update state."]
-    ],
-    template: `l, ans, win = 0, 0, {}\nfor r, ch in enumerate(s):\n    win[ch] = win.get(ch, 0) + 1\n    while invalid(win):\n        win[s[l]] -= 1\n        l += 1\n    ans = max(ans, r - l + 1)`
-  },
-  "Strings / Design": {
-    file: "string_patterns.py",
-    algos: [
-      ["Char Frequency", "Use 26-len array [0]*26 or tuple(count) as HashMap key for anagrams & grouping."],
-      ["Encode / Decode", "Prefix each chunk with len(s) + '#' so any delimiter inside string is safe."],
-      ["Palindrome Expand", "Expand l, r outward from each center (i, i) and (i, i+1) in O(N²) time, O(1) space."]
-    ],
-    template: `def expand(s, l, r):\n    while l >= 0 and r < len(s) and s[l] == s[r]:\n        l -= 1; r += 1\n    return s[l + 1:r]`
-  },
-  "KMP / String Algo": {
-    file: "kmp_lps.py",
-    algos: [
-      ["When to use", "Exact pattern matching in O(N + M), longest prefix-suffix, or repeated substring check."],
-      ["LPS Array", "lps[i] = length of longest proper prefix of pat[:i+1] that is also a suffix. On mismatch, jump to lps[j-1]."]
-    ],
-    template: `lps, j, i = [0]*len(pat), 0, 1\nwhile i < len(pat):\n    if pat[i] == pat[j]: j += 1; lps[i] = j; i += 1\n    elif j: j = lps[j - 1]\n    else: i += 1`
-  },
-  "Binary Search": {
-    file: "binary_search.py",
-    algos: [
-      ["When to use", "Sorted array, rotated sorted array, or first/last occurrence."],
-      ["Core idea", "Maintain l <= r, compute mid = l + (r - l) // 2, check which half is sorted or satisfies condition."]
-    ],
-    template: `l, r = 0, len(nums) - 1\nwhile l <= r:\n    m = (l + r) // 2\n    if nums[m] == target: return m\n    if nums[m] < target: l = m + 1\n    else: r = m - 1`
-  },
-  "BS on Answer": {
-    file: "bs_on_answer.py",
-    algos: [
-      ["When to use", "Minimize maximum / maximize minimum (Koko bananas, ship capacity, split array)."],
-      ["Core idea", "Search the answer range [lo, hi] using a monotonic ok(mid) feasibility check."]
-    ],
-    template: `l, r = min_ans, max_ans\nwhile l < r:\n    m = (l + r) // 2\n    if feasible(m): r = m\n    else: l = m + 1\nreturn l`
-  },
-  "Stack": {
-    file: "stack.py",
-    algos: [
-      ["When to use", "Bracket matching, expression evaluation (RPN), nested decoding, or undo history."],
-      ["Core idea", "LIFO matches most recent open item with current closing token in O(1) per op."]
-    ],
-    template: `st = []\nfor ch in s:\n    if ch in "([{": st.append(ch)\n    elif not st or st.pop() != pair[ch]: return False\nreturn not st`
-  },
-  "Monotonic Stack / Deque": {
-    file: "monotonic_stack.py",
-    algos: [
-      ["When to use", "Next greater/smaller element, daily temperatures, histogram rectangle, sliding window max."],
-      ["Core idea", "Keep stack/deque strictly increasing or decreasing; pop elements when a better boundary arrives."]
-    ],
-    template: `st, ans = [], [0] * len(nums)\nfor i, x in enumerate(nums):\n    while st and nums[st[-1]] < x:\n        idx = st.pop()\n        ans[idx] = i - idx\n    st.append(i)`
-  },
-  "Fast & Slow Pointers": {
-    file: "fast_slow.py",
-    algos: [
-      ["When to use", "Cycle detection, cycle start (Floyd's), middle of linked list, or happy number."],
-      ["Core idea", "Slow moves 1 step, fast moves 2 steps. To find cycle start, reset one pointer to head and move both 1 step."]
-    ],
-    template: `slow = fast = head\nwhile fast and fast.next:\n    slow, fast = slow.next, fast.next.next\n    if slow == fast: return True\nreturn False`
-  },
-  "Linked List": {
-    file: "linked_list.py",
-    algos: [
-      ["Dummy Node", "Use dummy = ListNode(0, head) so head insertion/deletion needs no special case."],
-      ["In-place Reverse", "Track prev, curr; save nxt = curr.next, flip curr.next = prev, advance both."]
-    ],
-    template: `prev, curr = None, head\nwhile curr:\n    nxt = curr.next\n    curr.next = prev\n    prev, curr = curr, nxt\nreturn prev`
-  },
-  "Tree DFS": {
-    file: "tree_dfs.py",
-    algos: [
-      ["Bottom-up DFS", "Ask left & right subtrees for height/sum/LCA, combine at node, return to parent."],
-      ["Top-down DFS", "Pass path state (bounds, max_so_far, depth) down to children."]
-    ],
-    template: `def dfs(node):\n    if not node: return 0\n    l, r = dfs(node.left), dfs(node.right)\n    ans = max(ans, l + r)\n    return 1 + max(l, r)`
-  },
-  "Tree BFS (Level Order)": {
-    file: "tree_bfs.py",
-    algos: [
-      ["When to use", "Level-by-level traversal, right side view, zigzag order, min depth."],
-      ["Core idea", "Use deque; loop for _ in range(len(q)) to process exactly one full level at a time."]
-    ],
-    template: `q = deque([root])\nwhile q:\n    level = []\n    for _ in range(len(q)):\n        n = q.popleft(); level.append(n.val)\n        if n.left: q.append(n.left)\n        if n.right: q.append(n.right)`
-  },
-  "BST": {
-    file: "bst.py",
-    algos: [
-      ["Inorder Property", "Inorder traversal of a BST gives sorted order (great for Kth smallest & validation)."],
-      ["Bounds Check", "Validate BST by passing (low, high) bounds down: left < node.val < right."]
-    ],
-    template: `def valid(node, lo, hi):\n    if not node: return True\n    if not (lo < node.val < hi): return False\n    return valid(node.left, lo, node.val) and valid(node.right, node.val, hi)`
-  },
-  "Heap / Priority Queue": {
-    file: "heap_pq.py",
-    algos: [
-      ["Top-K Pattern", "Keep Min-Heap of size K for K largest; Max-Heap (-x) of size K for K smallest."],
-      ["Two Heaps", "Max-heap for lower half + Min-heap for upper half gives O(log N) insert & O(1) median."]
-    ],
-    template: `import heapq\nh = []\nfor x in nums:\n    heapq.heappush(h, x)\n    if len(h) > k: heapq.heappop(h)\nreturn h[0]`
-  },
-  "Trie": {
-    file: "trie.py",
-    algos: [
-      ["Prefix Tree", "Each node stores children dict (or [None]*26) + is_end flag → O(L) insert/search/startsWith."],
-      ["Bitwise Trie", "Insert 31-bit MSB->LSB into 0/1 Trie; greedily pick opposite bit (1^b) for Maximum XOR."]
-    ],
-    template: `class TrieNode:\n    def __init__(self):\n        self.ch, self.end = {}, False\n\ndef insert(root, word):\n    cur = root\n    for c in word:\n        cur = cur.ch.setdefault(c, TrieNode())\n    cur.end = True`
-  },
-  "Graph DFS / Bipartite": {
-    file: "graph_dfs.py",
-    algos: [
-      ["Connected Components", "Loop over all nodes/grid cells; run DFS with visited set to mark one component."],
-      ["Bipartite Check", "Color neighbors with 1 - color; conflict means odd-length cycle (not bipartite)."]
-    ],
-    template: `def dfs(u):\n    vis.add(u)\n    for v in adj[u]:\n        if v not in vis:\n            dfs(v)`
-  },
-  "Graph BFS / Multi-Source": {
-    file: "graph_bfs.py",
-    algos: [
-      ["Shortest Path (Unweighted)", "BFS guarantees shortest step count in unweighted graphs/grids."],
-      ["Multi-Source BFS", "Push ALL starting sources (e.g. rotten oranges, gates) into queue at t=0, then run level BFS."]
-    ],
-    template: `q = deque(sources)\nwhile q:\n    r, c = q.popleft()\n    for dr, dc in ((1,0),(-1,0),(0,1),(0,-1)):\n        nr, nc = r+dr, c+dc\n        if ok(nr, nc): mark(nr, nc); q.append((nr, nc))`
-  },
-  "Topological Sort": {
-    file: "topo_kahn.py",
-    algos: [
-      ["Kahn's Algorithm (BFS)", "Compute indegree[]; push all indegree==0 nodes to queue; pop, decrement neighbors' indegree."],
-      ["Cycle Detection", "If len(topo_order) < V after Kahn's BFS finishes, the directed graph has a cycle."]
-    ],
-    template: `q = deque([i for i in range(V) if indeg[i] == 0])\norder = []\nwhile q:\n    u = q.popleft(); order.append(u)\n    for v in adj[u]:\n        indeg[v] -= 1\n        if indeg[v] == 0: q.append(v)`
-  },
-  "Disjoint Set Union (DSU)": {
-    file: "dsu_kruskal.py",
-    algos: [
-      ["Path Compression + Rank", "find(x) flattens tree; union(a, b) merges smaller rank under larger → ~O(α(N)) ≈ O(1)."],
-      ["Kruskal's MST", "Sort edges by weight ascending; union(u, v) if find(u) != find(v) and add weight."]
-    ],
-    template: `def find(x):\n    if parent[x] != x: parent[x] = find(parent[x])\n    return parent[x]\n\ndef union(a, b):\n    ra, rb = find(a), find(b)\n    if ra == rb: return False\n    parent[rb] = ra; return True`
-  },
-  "Dijkstra / Shortest Path": {
-    file: "dijkstra_mst.py",
-    algos: [
-      ["Dijkstra (Non-negative)", "Min-Heap (dist, node); pop smallest, skip if d > dist[u], relax neighbors."],
-      ["Bellman-Ford (Neg weights / K stops)", "Relax all E edges V-1 times (or copy dist[] each step for K-stops)."],
-      ["Prim's MST", "Min-Heap (edge_wt, node) from node 0; add unvisited node's edges until all V nodes visited."]
-    ],
-    template: `dist, pq = [float('inf')]*V, [(0, src)]\ndist[src] = 0\nwhile pq:\n    d, u = heapq.heappop(pq)\n    if d > dist[u]: continue\n    for v, w in adj[u]:\n        if d + w < dist[v]:\n            dist[v] = d + w; heapq.heappush(pq, (dist[v], v))`
-  },
-  "Backtracking": {
-    file: "backtracking.py",
-    algos: [
-      ["Pick / Don't Pick", "For subsets & combinations: choose element, recurse, then path.pop() to backtrack."],
-      ["Skip Duplicates", "Sort input first; skip if i > start and nums[i] == nums[i-1]."]
-    ],
-    template: `def bt(i, path):\n    ans.append(path[:])\n    for j in range(i, len(nums)):\n        if j > i and nums[j] == nums[j-1]: continue\n        path.append(nums[j]); bt(j + 1, path); path.pop()`
-  },
-  "Greedy": {
-    file: "greedy.py",
-    algos: [
-      ["When to use", "Local optimal choice leads to global optimum (jump reach, gas station, sorting by end time)."],
-      ["Core idea", "Prove that swapping or delaying the greedy choice cannot beat taking it now."]
-    ],
-    template: `reach = 0\nfor i, jump in enumerate(nums):\n    if i > reach: return False\n    reach = max(reach, i + jump)\nreturn True`
-  },
-  "Intervals": {
-    file: "intervals.py",
-    algos: [
-      ["Merge / Insert", "Sort by start time; if curr.start <= prev.end, merge end = max(prev.end, curr.end)."],
-      ["Non-overlapping / Arrows", "Sort by END time so greedy picks the interval that finishes earliest."]
-    ],
-    template: `intervals.sort(key=lambda x: x[0])\nres = [intervals[0]]\nfor s, e in intervals[1:]:\n    if s <= res[-1][1]: res[-1][1] = max(res[-1][1], e)\n    else: res.append([s, e])`
-  },
-  "1D / Grid DP": {
-    file: "dp_1d_grid.py",
-    algos: [
-      ["1D Recurrence", "Define dp[i] = best answer ending at or up to i (House Robber, Climbing Stairs, Decode Ways)."],
-      ["Grid DP", "dp[r][c] combines top dp[r-1][c] and left dp[r][c-1]. Optimize space to 1D row."]
-    ],
-    template: `prev2 = prev1 = 0\nfor x in nums:\n    prev2, prev1 = prev1, max(prev1, prev2 + x)\nreturn prev1`
-  },
-  "Knapsack / Subsequence DP": {
-    file: "knapsack.py",
-    algos: [
-      ["0/1 Knapsack", "Each item used once → iterate capacity BACKWARDS (for w in range(W, wt-1, -1))."],
-      ["Unbounded Knapsack", "Unlimited reuse (Coin Change) → iterate capacity FORWARDS (for w in range(wt, W+1))."]
-    ],
-    template: `dp = [float('inf')] * (amount + 1)\ndp[0] = 0\nfor c in coins:\n    for a in range(c, amount + 1):\n        dp[a] = min(dp[a], dp[a - c] + 1)`
-  },
-  "String / LCS DP": {
-    file: "lcs_edit_dp.py",
-    algos: [
-      ["LCS / Edit Distance", "Compare s1[i-1] vs s2[j-1]: if match take diag dp[i-1][j-1], else min/max of top, left, diag."],
-      ["Palindrome DP", "LPS(s) = LCS(s, s[::-1]); Edit Distance covers Insert, Delete, Replace."]
-    ],
-    template: `dp = [[0]*(n+1) for _ in range(m+1)]\nfor i in range(1, m+1):\n    for j in range(1, n+1):\n        dp[i][j] = 1 + dp[i-1][j-1] if a[i-1]==b[j-1] else max(dp[i-1][j], dp[i][j-1])`
-  },
-  "LIS Pattern": {
-    file: "lis_bisect.py",
-    algos: [
-      ["O(N log N) Patience Sort", "Maintain tails[]; use bisect_left(tails, x) to replace or append for strictly increasing."]
-    ],
-    template: `from bisect import bisect_left\ntails = []\nfor x in nums:\n    i = bisect_left(tails, x)\n    if i == len(tails): tails.append(x)\n    else: tails[i] = x\nreturn len(tails)`
-  },
-  "Bit Manipulation": {
-    file: "bit_tricks.py",
-    algos: [
-      ["Core Identities", "x ^ x = 0 (find single number); n & (n - 1) clears lowest set bit (count 1s / power of 2)."]
-    ],
-    template: `cnt = 0\nwhile n:\n    n &= n - 1\n    cnt += 1\nreturn cnt`
-  }
-};
-
 // Build "By Algorithm" dynamic sections grouped by Domain -> Sub-pattern
 function buildAlgoSections() {
   const map = new Map();
@@ -1717,16 +1479,12 @@ function buildAlgoSections() {
     g.algos.forEach(algo => {
       if (map.has(algo)) {
         added.add(algo);
-        const guide = ALGO_APPROACHES[algo];
         out.push({
           id: `alg_${idx++}`,
           group: g.group,
           short: algo,
           icon: "category",
           title: `${g.group} → ${algo}`,
-          file: guide?.file,
-          algos: guide?.algos,
-          template: guide?.template,
           problems: map.get(algo)
         });
       }
@@ -2027,6 +1785,11 @@ function render() {
     document.getElementById("phase-pct-label").textContent = `${sPct}%`;
     document.getElementById("phase-progress-bar").style.width = `${sPct}%`;
     document.getElementById("phase-title").textContent = s.title;
+    const guideLink = document.getElementById("phase-algo-guide-link");
+    if (guideLink) {
+      if (activeSheet === "algo") guideLink.classList.remove("hidden");
+      else guideLink.classList.add("hidden");
+    }
 
     if (s.algos && s.template) {
       templatesCard.classList.remove("hidden");

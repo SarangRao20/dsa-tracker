@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Distributed Rate Limiter — First Principles</title>
+<link rel="stylesheet" href="../backend/lesson.css?v=20261206" />
+<style>
+  .bucket{display:flex;gap:8px;align-items:flex-end;height:90px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);margin-bottom:12px}
+  .tok{flex:1;height:100%;border-radius:6px;background:var(--acc);transition:opacity .2s,transform .2s}
+  .tok.empty{opacity:.15;transform:scaleY(.35)}
+  .log-row{font:13px/1.5 var(--ui);padding:6px 10px;border-radius:6px;margin-top:6px;border:1px solid var(--line)}
+  .log-row.ok{background:var(--tint);border-color:var(--acc);color:var(--grn-ink)}
+  .log-row.bad{background:var(--red-bg);border-color:var(--red);color:var(--red-ink)}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="../index.html">← First Principles</a>
+  <div><button id="lang" type="button">EN</button><button id="theme" type="button">Theme</button></div>
+  <div class="bar" id="bar"></div>
+</div>
+<div class="wrap" style="grid-template-columns:minmax(0,1fr);max-width:860px">
+<main style="max-width:760px;margin:0 auto">
+  <div class="kicker">System Design · LLD &amp; HLD</div>
+  <h1>Distributed Rate Limiter</h1>
+  <p class="summary">
+    <span class="hi">Bina rate limiter ke ek rogue script ya retry storm poora database gira sakta hai. Token Bucket aur Redis + Lua atomic scripts se har user/IP ko fair quota milta hai.</span>
+    <span class="en">Without a rate limiter, a single retry storm or scraper can take down your database. Token Bucket and atomic Redis + Lua scripts enforce fair quotas at scale.</span>
+  </p>
+
+  <h2><span class="hi">1. Interactive Token Bucket</span><span class="en">1. Interactive Token Bucket</span></h2>
+  <p>
+    <span class="hi">Bucket ki capacity <b>5 tokens</b> hai aur har 1.5s mein 1 token refill hota hai. Burst bhej kar dekho kab <code>200 OK</code> milta hai aur kab <code>429 Too Many Requests</code>:</span>
+    <span class="en">This bucket holds <b>5 tokens</b> and refills 1 token every 1.5s. Send a burst below to watch <code>200 OK</code> turn into <code>429 Too Many Requests</code>:</span>
+  </p>
+
+  <div class="sim">
+    <div class="sim-hd">
+      <strong>Token Bucket (Capacity: 5)</strong>
+      <div class="sim-ctl">
+        <button id="req-1" type="button">Send 1 Request</button>
+        <button id="req-3" type="button">Burst 3x</button>
+        <button id="refill-btn" type="button">Refill Full</button>
+      </div>
+    </div>
+    <div class="sim-bd">
+      <div class="bucket" id="bucket"></div>
+      <div class="say" id="rl-say"></div>
+      <div id="rl-log"></div>
+    </div>
+  </div>
+
+  <h2><span class="hi">2. Distributed Race Condition kaise rokein?</span><span class="en">2. Solving the Distributed Race Condition</span></h2>
+  <div class="box">
+    <ul>
+      <li>
+        <span class="hi"><b>Problem:</b> Agar 2 API servers ek saath Redis se <code>GET count</code> karein, dono ko <code>4</code> milega, aur dono allow karke <code>SET 5</code> kar denge — limit bypass!</span>
+        <span class="en"><b>Problem:</b> If two API servers concurrently run <code>GET</code> then <code>SET</code> in Redis, both see the stale count and allow extra requests past the limit.</span>
+      </li>
+      <li>
+        <span class="hi"><b>Fix (Redis Lua Script):</b> Redis single-threaded hai. Check + decrement ko ek atomic Lua script mein daalo taaki beech mein koi aur request na ghus sake.</span>
+        <span class="en"><b>Fix (Redis Lua Script):</b> Redis executes Lua scripts atomically on a single thread — check and decrement happen in one uninterruptible step.</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="sources">
+    <h3><span class="hi">Further Reading</span><span class="en">Further Reading</span></h3>
+    <ul>
+      <li><a href="https://redis.io/glossary/rate-limiting/" target="_blank" rel="noopener">Redis Docs — Rate Limiting Patterns &amp; Lua</a></li>
+      <li><a href="https://stripe.com/blog/rate-limiters" target="_blank" rel="noopener">Stripe Engineering — Scaling API Rate Limiters</a></li>
+    </ul>
+  </div>
+</main>
+</div>
+<script src="../backend/lesson.js?v=20261206"></script>
+<script>
+(() => {
+  const MAX = 5;
+  let tokens = 5, logs = [];
+  function draw() {
+    document.getElementById("bucket").innerHTML = Array.from({ length: MAX }, (_, i) =>
+      `<div class="tok ${i < tokens ? "" : "empty"}"></div>`).join("");
+    document.getElementById("rl-say").innerHTML = `<span class="hi">Available tokens: <b>${tokens} / ${MAX}</b> (auto-refill +1 every 1.5s)</span><span class="en">Available tokens: <b>${tokens} / ${MAX}</b> (auto-refill +1 every 1.5s)</span>`;
+    document.getElementById("rl-log").innerHTML = logs.slice(0, 4).map(l => `<div class="log-row ${l.ok ? "ok" : "bad"}">${l.txt}</div>`).join("");
+  }
+  function send(n) {
+    for (let i = 0; i < n; i++) {
+      if (tokens > 0) { tokens--; logs.unshift({ ok: true, txt: `200 OK — Allowed (${tokens} tokens left)` }); }
+      else logs.unshift({ ok: false, txt: `429 Too Many Requests — Retry-After: 2s` });
+    }
+    draw();
+  }
+  document.getElementById("req-1").onclick = () => send(1);
+  document.getElementById("req-3").onclick = () => send(3);
+  document.getElementById("refill-btn").onclick = () => { tokens = MAX; logs.unshift({ ok: true, txt: "Bucket refilled to 5/5" }); draw(); };
+  setInterval(() => { if (tokens < MAX) { tokens++; draw(); } }, 1500);
+  draw();
+})();
+</script>
+</body>
+</html>

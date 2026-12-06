@@ -765,6 +765,26 @@
     </div>
   </div>
 
+  <!-- Native Interactive System Design Modal -->
+  <div class="fixed inset-0 z-50 hidden items-center justify-center p-space-md" style="background: var(--modal-backdrop); backdrop-filter: blur(2px);" id="native-sd-modal">
+    <div class="paper-card max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-space-lg py-space-md border-b border-outline-variant">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-secondary/15 text-secondary border border-secondary/30 shrink-0">Interactive</span>
+          <h3 class="font-label-md text-title-sm text-on-surface font-semibold truncate" id="native-sd-title">System Design</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex items-center gap-1 p-0.5 rounded-lg border border-outline-variant bg-surface-container-lowest">
+            <button id="sd-lang-hi" class="px-2.5 py-1 font-label-sm rounded-md transition-colors" type="button">Hinglish</button>
+            <button id="sd-lang-en" class="px-2.5 py-1 font-label-sm rounded-md transition-colors" type="button">English</button>
+          </div>
+          <button class="px-2.5 py-1 rounded-lg border border-outline-variant text-on-surface-variant hover:text-on-surface font-label-sm" id="close-native-sd-btn" type="button">Close</button>
+        </div>
+      </div>
+      <iframe id="native-sd-frame" title="Interactive System Design Lesson" class="w-full flex-1 border-0" style="min-height:72vh;background:transparent;"></iframe>
+    </div>
+  </div>
+
 <script>
 // Problem format: [Name, Difficulty, AlgorithmTag, Brute->Optimal Hint, optionalCustomUrl]
 const HYBRID_SECTIONS = [
@@ -1514,7 +1534,7 @@ const SD_SECTIONS = [
       ["Design Splitwise", "Medium", "LLD Machine Coding", "Equal/Exact/Percent split + simplify balances", "https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/splitwise.md"],
       ["Design BookMyShow / Movie Ticket", "Hard", "LLD Machine Coding", "Seat locking & concurrency handling", "https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/movie-ticket-booking-system.md"],
       ["Design Elevator System", "Medium", "LLD Machine Coding", "SCAN/LOOK scheduling + State pattern", "https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/elevator-system.md"],
-      ["Design Rate Limiter (Code)", "Medium", "LLD Machine Coding", "Token Bucket & Sliding Window Log", "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter"],
+      ["Design Rate Limiter (Code)", "Medium", "LLD Machine Coding", "Token Bucket & Sliding Window Log", "sd:rate-limiter"],
       ["Design Tic-Tac-Toe / Chess", "Medium", "LLD Machine Coding", "Extensible board, pieces & win check", "https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/tic-tac-toe.md"]
     ]
   },
@@ -1523,7 +1543,7 @@ const SD_SECTIONS = [
     title: "System Design 03: HLD Core Building Blocks",
     problems: [
       ["Networking: DNS, HTTP/2, REST vs gRPC, WebSockets", "Easy", "HLD Core", "Long polling vs SSE vs WebSockets", "https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction"],
-      ["Load Balancers & Consistent Hashing", "Medium", "HLD Core", "L4 vs L7, virtual nodes to minimize rehashing", "https://www.hellointerview.com/learn/system-design/core-concepts/consistent-hashing"],
+      ["Load Balancers & Consistent Hashing", "Medium", "HLD Core", "L4 vs L7, virtual nodes to minimize rehashing", "sd:consistent-hashing"],
       ["Databases: Indexing, Sharding & Replication", "Medium", "HLD Core", "B-Tree vs LSM, Leader-Follower, Quorum", "https://www.hellointerview.com/learn/system-design/core-concepts/sharding"],
       ["SQL vs NoSQL & CAP / PACELC Theorem", "Medium", "HLD Core", "ACID vs BASE, trade-offs under partition", "https://www.hellointerview.com/learn/system-design/core-concepts/cap-theorem"],
       ["Caching: Redis, Write Policies & Eviction", "Medium", "HLD Core", "Cache-aside, Write-through, LRU/LFU, Stampede", "https://www.hellointerview.com/learn/system-design/core-concepts/caching"],
@@ -1534,8 +1554,8 @@ const SD_SECTIONS = [
     id: "sd4", short: "04. Top 10 HLD Systems", icon: "cloud_queue",
     title: "System Design 04: Top 10 HLD Interview Problems",
     problems: [
-      ["Design URL Shortener (TinyURL)", "Easy", "HLD System", "Base62 encoding, KGS, read-heavy caching", "https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly"],
-      ["Design Distributed Rate Limiter", "Medium", "HLD System", "Redis + Lua atomic sliding window", "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter"],
+      ["Design URL Shortener (TinyURL)", "Easy", "HLD System", "Base62 encoding, KGS, read-heavy caching", "sd:url-shortener"],
+      ["Design Distributed Rate Limiter", "Medium", "HLD System", "Redis + Lua atomic sliding window", "sd:rate-limiter"],
       ["Design Notification System", "Medium", "HLD System", "Priority queues, retries, DLQ, templates", "https://www.hellointerview.com/learn/system-design/problem-breakdowns/notification-system"],
       ["Design Chat App (WhatsApp)", "Hard", "HLD System", "WebSockets, presence, 1-1 & group fanout", "https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp"],
       ["Design News Feed (Twitter / IG)", "Medium", "HLD System", "Fan-out on write vs read, celebrity hybrid", "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed"],
@@ -1795,6 +1815,11 @@ function render() {
       const safeHint = escapeHtml(hint);
       const titleHtml = url === "#"
         ? `<span class="font-body-md text-body-md font-medium text-on-surface ${isDone ? "line-through" : ""}">${safeName}</span>`
+        : url.startsWith("sd:")
+        ? `<button type="button" onclick="openNativeLesson('${url.slice(3)}', '${safeName.replace(/'/g, "\\'")}')" class="text-left font-body-md text-body-md font-medium text-on-surface hover:text-primary inline-flex items-center gap-1.5 ${isDone ? "line-through" : ""}">
+             <span>${safeName}</span>
+             <span class="px-1.5 py-0.5 rounded text-[11px] font-label-sm bg-secondary/15 text-secondary border border-secondary/30 shrink-0">Interactive</span>
+           </button>`
         : `<a class="font-body-md text-body-md font-medium text-on-surface hover:text-primary inline-flex items-center gap-1 ${isDone ? "line-through" : ""}" href="${url}" target="_blank" rel="noopener">
              <span>${safeName}</span>
              <span class="material-symbols-outlined text-on-surface-variant shrink-0" style="font-size: 14px;">open_in_new</span>
@@ -1834,6 +1859,36 @@ function render() {
     ? rows.join("")
     : `<div class="px-space-md py-space-xl text-center font-body-sm text-on-surface-variant">No problems match your current filters.</div>`;
 }
+
+window.openNativeLesson = function(slug, title) {
+  const modal = document.getElementById("native-sd-modal");
+  const frame = document.getElementById("native-sd-frame");
+  const titleEl = document.getElementById("native-sd-title");
+  if (!modal || !frame) return;
+  if (titleEl) titleEl.textContent = title || "System Design";
+  const theme = state?.theme === "light" ? "light" : "dark";
+  let lang = "hi";
+  try { lang = localStorage.getItem("lesson_lang") === "en" ? "en" : "hi"; } catch {}
+  const syncSdLangBtns = (l) => {
+    const hi = document.getElementById("sd-lang-hi"), en = document.getElementById("sd-lang-en");
+    if (hi) hi.className = `px-2.5 py-1 font-label-sm rounded-md transition-colors ${l === "hi" ? "bg-surface-container-high text-on-surface font-semibold" : "text-on-surface-variant"}`;
+    if (en) en.className = `px-2.5 py-1 font-label-sm rounded-md transition-colors ${l === "en" ? "bg-surface-container-high text-on-surface font-semibold" : "text-on-surface-variant"}`;
+  };
+  syncSdLangBtns(lang);
+  frame.src = `sd/${slug}.html?embed=1&theme=${theme}&lang=${lang}`;
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  const setLang = (l) => {
+    try { localStorage.setItem("lesson_lang", l); } catch {}
+    syncSdLangBtns(l);
+    frame.contentWindow?.postMessage({ type: "lesson-sync", lang: l }, "*");
+  };
+  document.getElementById("sd-lang-hi").onclick = () => setLang("hi");
+  document.getElementById("sd-lang-en").onclick = () => setLang("en");
+  const close = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); frame.src = "about:blank"; };
+  document.getElementById("close-native-sd-btn").onclick = close;
+  modal.onclick = (e) => { if (e.target === modal) close(); };
+};
 
 window.toggleDone = function(slug) {
   const today = todayStr();

@@ -9,7 +9,7 @@ add("devops.html","ci",svg(198,
  +arrow(574,51,600,51)
  +box(604,24,72,54,"Deploy","prod",c="acc")
  +T(340,114,"Fast &amp; cheap stages run first; OIDC issues short-lived cloud tokens per job.","m")
- +box(4,132,324,52,"Continuous Delivery","Har commit deployable (manual button)")
+ +box(4,132,324,52,"Continuous Delivery",("Har commit deployable (manual)","Every commit deployable (manual)"))
  +box(352,132,324,52,"Continuous Deployment",("Checks pass hote hi auto-deploy to prod","Auto-deploy to prod on passing checks"),c="acc")),
  "Commit se production tak pipeline fast checks pehle chalati hai aur OIDC se short-lived credentials leti hai.",
  "From commit to production, pipelines run fast checks first and authenticate to cloud providers via short-lived OIDC tokens.")

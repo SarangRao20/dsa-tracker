@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>01. Roadmap: the complete backend map</title><link rel="stylesheet" href="lesson.css"></head>
+<html lang="en" data-lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>01. Roadmap: the complete backend map</title><link rel="stylesheet" href="lesson.css?v=20261206"></head>
 <body data-slug="roadmap-for-backend-from-first-principles">
 <div class="top"><span><a href="../index.html">Tracker</a> <a href="index.html">All chapters</a></span><div><button data-set="hi">Hinglish</button> <button data-set="en">English</button></div><div class="bar" id="bar"></div></div>
 <div class="wrap"><nav class="toc" id="toc"></nav><main>
@@ -19,7 +19,7 @@
 <li><b>HTTP:</b> <span class="hi">raw messages, headers (request, representation, general, security), methods aur unki semantics, CORS (simple vs preflight), status codes, caching (ETag, max-age), HTTP/1.1 vs 2 vs 3, content negotiation, persistent connections, compression (gzip, deflate, br), SSL/TLS/HTTPS.</span><span class="en">raw messages, header types, methods and semantics, CORS, status codes, caching, versions, negotiation, persistent connections, compression, TLS.</span></li>
 <li><b>Routing:</b> <span class="hi">URL ko server logic se jodna. Path vs query params; static, dynamic, nested, catch-all/wildcard, regex routes; versioning aur deprecation; route grouping (versioning, permissions, shared middleware); route security aur matching performance.</span><span class="en">Mapping URLs to server logic: path and query params, route kinds, versioning and deprecation, grouping, securing and optimizing routes.</span></li>
 <li><b>Serialization:</b> <span class="hi">network pe bhejne se pehle data ko common format mein badalna aur wapas native structure mein laana. JSON/XML (text) vs Protobuf (binary). JSON pitfalls: missing/extra fields, null, dates aur timezones. Deserialize se pehle validate karo (injection risk).</span><span class="en">Converting data to a wire format and back. Text vs binary, JSON pitfalls (missing fields, nulls, dates, time zones), and validating before use.</span></li></ul></details>
-<details><summary>Stage B · Darwaze pe checking</summary><ul>
+<details><summary><span class="hi">Stage B · Darwaze pe checking</span><span class="en">Stage B · Checking at the door</span></summary><ul>
 <li><b>AuthN / AuthZ:</b> <span class="hi">stateful vs stateless, basic aur bearer, sessions, JWT, cookies, OAuth + OpenID Connect, API keys, MFA, salting/hashing, ABAC/RBAC/ReBAC, secure cookies, CSRF, XSS, MITM, audit logs.</span><span class="en">stateful vs stateless, sessions, JWT, cookies, OAuth and OIDC, API keys, MFA, hashing, access-control models, CSRF/XSS/MITM, audit logs.</span></li>
 <li><b>Validation:</b> <span class="hi"><i>syntactic</i> (email ka shape), <i>semantic</i> (DOB future mein nahi, age 1–120), <i>type</i>. Complex: password == confirm, "married" true ho tabhi partner name, chain validation.</span><span class="en">syntactic, semantic (no future birth date, age 1–120), type, plus relational, conditional and chained checks.</span></li>
 <li><b>Transformation:</b> <span class="hi">query/path params hamesha string aate hain: type cast karo. Normalize (email lowercase, trim, country code), sanitize (SQL injection se bachao).</span><span class="en">params arrive as strings so cast them; normalise and sanitise.</span></li>
@@ -70,4 +70,4 @@
 <li><a href="https://12factor.net/" target="_blank" rel="noopener noreferrer">The Twelve-Factor App</a> — <span class="hi">Production-ready backend apps design karne ke 12 timeless principles.</span><span class="en">Twelve timeless principles for building production-ready backend applications.</span></li>
 </ul></div>
 
-</main></div><script src="chapters.js"></script><script src="summaries.js"></script><script src="lesson.js"></script></body></html>
+</main></div><script src="chapters.js?v=20261206"></script><script src="summaries.js?v=20261206"></script><script src="lesson.js?v=20261206"></script></body></html>

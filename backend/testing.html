@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>26. Testing for Backend Engineers</title><link rel="stylesheet" href="lesson.css"></head>
+<html lang="en" data-lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>26. Testing for Backend Engineers</title><link rel="stylesheet" href="lesson.css?v=20261206"></head>
 <body data-slug="testing-for-backend-engineers">
 <div class="top"><span><a href="../index.html">Tracker</a><a href="index.html">All chapters</a></span><div><button data-set="hi">Hinglish</button> <button data-set="en">English</button></div><div class="bar" id="bar"></div></div>
 <div class="wrap"><nav class="toc" id="toc"></nav><main>
@@ -190,7 +190,7 @@ ROLLBACK;</code></pre>
 func canMove(from, to string) bool {
     return !(from == "todo" &amp;&amp; to == "done")
 }</code></pre>
-<h3>TDD pe bahas</h3>
+<h3><span class="hi">TDD pe bahas</span><span class="en">The debate around TDD</span></h3>
 <ul>
 <li><span class="hi">2023 mein TDD ke author Kent Beck ne ek chhota article likha ki loop ka asli matlab kya hai, in bahason ki wajah se.</span><span class="en">In 2023 Kent Beck, TDD's author, wrote a short article about what the loop really means, prompted by these arguments.</span></li>
 <li><span class="hi">Ian Cooper ki talk "TDD, Where Did It All Go Wrong": logon ne unit ka matlab class samajh liya, har production class ki ek test class likhi aur baaki sab mock kiya. Har refactor pe saikdon tests tootte aur log TDD chhod dete. Unka daava: unit class nahi, behaviour hai; module ke public interface ke against test karo, toh andar sab rearrange karo aur tests wahi pass honge. Yeh pehle wali baat hi hai: implementation nahi, jo state bani use test karo.</span><span class="en">Ian Cooper's talk "TDD, Where Did It All Go Wrong": people read "unit" as class, wrote one test class per production class and mocked everything else, so each refactor broke hundreds of tests and many gave up. His claim is that the unit is the behaviour: test a module's public interface and you can rearrange its insides while tests still pass. It echoes the earlier advice to test the resulting state, not the implementation.</span></li>
@@ -287,4 +287,4 @@ expect(paginate([1,2,3,4,5], 1, 2)).toEqual([2,3])</code></pre>
 <li><a href="https://k6.io/docs/" target="_blank" rel="noopener noreferrer">Grafana k6 — Load Testing Docs</a> — <span class="hi">Production traffic simulate karke latency aur breaking points measure karna.</span><span class="en">Simulating traffic to measure latency, throughput, and breaking points.</span></li>
 </ul></div>
 
-</main></div><script src="chapters.js"></script><script src="summaries.js"></script><script src="lesson.js"></script></body></html>
+</main></div><script src="chapters.js?v=20261206"></script><script src="summaries.js?v=20261206"></script><script src="lesson.js?v=20261206"></script></body></html>

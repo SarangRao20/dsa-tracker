@@ -137,7 +137,7 @@ for _f in sorted((ROOT/"tools"/"diag").glob("*.py")): exec(_f.read_text())
 
 CSS="""
 /* diagrams */
-figure{margin:24px 0 32px}figure .art{overflow-x:auto;background:var(--soft);border:1px solid var(--line-strong);border-radius:10px;padding:16px 12px;box-shadow:inset 0 1px 0 var(--card-hi),0 1px 0 var(--card-lo),0 10px 22px -16px var(--card-sh)}
+figure{margin:28px 0 34px}figure .art{overflow-x:auto;background:var(--soft);border:1px solid var(--line-strong);border-radius:10px;padding:16px 12px;box-shadow:inset 0 1px 0 var(--card-hi),0 1px 0 var(--card-lo),0 10px 22px -16px var(--card-sh)}
 figure svg{display:block;width:100%;min-width:560px;height:auto}
 figcaption{font:14px/1.5 var(--ui);color:var(--mut);margin-top:10px}
 svg text{font:13px var(--ui);fill:var(--tx)}svg .b{font-weight:600}svg .m{fill:var(--mut);font-size:12.5px}svg .s{font-size:12.5px}svg text.bad{fill:var(--red-ink)}
@@ -145,7 +145,9 @@ svg .bx{fill:var(--card-2);stroke:var(--line-strong);stroke-width:1.5}svg .bx.ac
 svg .ln{stroke:var(--mut);stroke-width:1.5;fill:none}svg .ln.bad{stroke:var(--red)}svg .ln.dim{stroke:var(--line-strong)}
 svg .hd{fill:var(--mut)}svg .hdb{fill:var(--red)}svg .dotc{fill:var(--acc)}
 svg .life{stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:4 4;fill:none}svg .zone{fill:none;stroke:var(--mut);stroke-dasharray:6 5}
-svg .flow-pkt{fill:var(--acc);pointer-events:none;opacity:.92}svg .flow-pkt.bad{fill:var(--red)}
+svg .flow-pkt{fill:var(--acc);pointer-events:none;opacity:0;transition:opacity .2s}svg.flow-on .flow-pkt{opacity:.94}svg .flow-pkt.bad{fill:var(--red)}
+svg .fx-ring{fill:none;stroke:var(--acc);stroke-width:1.5;pointer-events:none;opacity:0;transform-box:fill-box;transform-origin:center}svg .fx-ring.bad{stroke:var(--red)}svg .fx-ring.pop{animation:fxRing .52s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes fxRing{0%{transform:scale(.75);opacity:.65}100%{transform:scale(2.6);opacity:0}}
 """
 css=ROOT/"lesson.css"; s=css.read_text()
 css.write_text(re.sub(r"\n/\* diagrams \*/.*?(?=\n/\* |\Z)","",s,flags=re.S).rstrip()+"\n"+CSS)

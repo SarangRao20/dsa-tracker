@@ -149,26 +149,50 @@ if (!reduceMotion) {
 
   const initFlow = svg => {
     const tagged = [...svg.querySelectorAll("path.ln.flow")];
-    const isSeqOrChain = svg.dataset.kind === "seq" || svg.dataset.kind === "chain";
-    const paths = tagged.length ? tagged : (isSeqOrChain ? [...svg.querySelectorAll("path.ln:not(.dim)")] : []);
+    const paths = tagged.length ? tagged : [...svg.querySelectorAll("path.ln:not(.dim)")];
     const segs = paths.map(p => ({ p, len: p.getTotalLength ? p.getTotalLength() : 0, bad: p.classList.contains("bad") })).filter(s => s.len > 4);
     if (!segs.length) return null;
-    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    dot.setAttribute("r", "3.2");
-    dot.setAttribute("class", "flow-pkt");
-    svg.appendChild(dot);
-    return { svg, segs, dot, idx: 0, start: 0 };
+    const ns = "http://www.w3.org/2000/svg";
+    const pt0 = segs[0].p.getPointAtLength(0);
+    const dot = document.createElementNS(ns, "circle");
+    dot.setAttribute("r", "3.4");
+    dot.setAttribute("cx", pt0.x.toFixed(1));
+    dot.setAttribute("cy", pt0.y.toFixed(1));
+    dot.setAttribute("class", "flow-pkt" + (segs[0].bad ? " bad" : ""));
+    const ring = document.createElementNS(ns, "circle");
+    ring.setAttribute("r", "4");
+    ring.setAttribute("cx", pt0.x.toFixed(1));
+    ring.setAttribute("cy", pt0.y.toFixed(1));
+    ring.setAttribute("class", "fx-ring");
+    svg.append(ring, dot);
+    return { svg, segs, dot, ring, idx: 0, start: 0 };
+  };
+
+  const pulseRing = (f, seg) => {
+    const end = seg.p.getPointAtLength(seg.len);
+    f.ring.setAttribute("cx", end.x.toFixed(1));
+    f.ring.setAttribute("cy", end.y.toFixed(1));
+    f.ring.classList.toggle("bad", seg.bad);
+    f.ring.classList.remove("pop");
+    void f.ring.getBoundingClientRect();
+    f.ring.classList.add("pop");
   };
 
   const tick = now => {
     for (const f of activeFlows) {
       if (!f.start) f.start = now;
       const seg = f.segs[f.idx];
-      const dur = Math.max(600, Math.min(1300, seg.len * 3.2));
+      const dur = Math.max(620, Math.min(1300, seg.len * 3.2));
       const t = (now - f.start) / dur;
       if (t >= 1) {
+        pulseRing(f, seg);
         f.idx = (f.idx + 1) % f.segs.length;
         f.start = now;
+        const nextSeg = f.segs[f.idx];
+        const pt0 = nextSeg.p.getPointAtLength(0);
+        f.dot.setAttribute("cx", pt0.x.toFixed(1));
+        f.dot.setAttribute("cy", pt0.y.toFixed(1));
+        f.dot.classList.toggle("bad", nextSeg.bad);
       } else {
         const pt = seg.p.getPointAtLength(t * seg.len);
         f.dot.setAttribute("cx", pt.x.toFixed(1));
@@ -209,6 +233,7 @@ if (!reduceMotion) {
   });
 
   const setSvgVisible = (svg, visible) => {
+    svg.classList.toggle("flow-on", visible);
     if (visible) {
       const runDraw = draws.get(svg);
       if (runDraw) { runDraw(); draws.delete(svg); }
@@ -224,7 +249,7 @@ if (!reduceMotion) {
     const updateFromParentViewport = (frameTop, vh) => {
       svgs.forEach(svg => {
         const r = svg.getBoundingClientRect();
-        setSvgVisible(svg, frameTop + r.bottom > 48 && frameTop + r.top < vh - 24);
+        setSvgVisible(svg, r.width > 0 && r.height > 0 && frameTop + r.bottom > 48 && frameTop + r.top < vh - 24);
       });
     };
     let gotParentVp = false;
@@ -241,7 +266,7 @@ if (!reduceMotion) {
           const fr = window.frameElement?.getBoundingClientRect();
           if (fr) return updateFromParentViewport(fr.top, window.parent.innerHeight);
         } catch {}
-        draws.forEach(run => run()); draws.clear();
+        svgs.forEach(svg => setSvgVisible(svg, true));
       }
     }, 350);
   } else if (window.IntersectionObserver) {
@@ -250,6 +275,6 @@ if (!reduceMotion) {
     }, { threshold: 0.15 });
     svgs.forEach(svg => io.observe(svg));
   } else {
-    requestAnimationFrame(() => { draws.forEach(run => run()); draws.clear(); });
+    requestAnimationFrame(() => { svgs.forEach(svg => setSvgVisible(svg, true)); });
   }
 }

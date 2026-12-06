@@ -22,7 +22,7 @@ pick("data-h", k => $("#hdr").innerHTML = `<table>${HDR[k].map(h => `<tr><td><co
 const msg = (cls, text, hi, en) => `<div class="msg ${cls} msg-in">${esc(text)}</div><div class="say msg-in" style="animation-delay:35ms">${both(hi, en)}</div>`;
 
 let timers = [];
-function cors() {
+function cors(animate = true) {
   timers.forEach(clearTimeout); timers = [];
   const m = $("#cm").value, auth = $("#ca").checked, json = $("#cj"), ok = $("#cs").checked;
   json.disabled = m === "GET"; if (json.disabled) json.checked = false;
@@ -38,18 +38,22 @@ function cors() {
   if (!pre || ok) {
     steps.push(msg("req", real, pre ? "Ab asli request." : "Simple request: seedha jaati hai.", pre ? "Now the real request." : "Simple request: sent directly."));
     steps.push(ok ? msg("res", "200 OK\nAccess-Control-Allow-Origin: https://example.com", "Origin match, JS response padh sakta hai.", "Origin matches, so JS can read the response.")
-      : msg("res bad", "200 OK  (Allow-Origin missing)\n✖ CORS error: response JS se blocked", "Server ne kaam kar diya, lekin browser ne jawab chhupa liya.", "The server did the work, but the browser hides the answer."));
+      : msg("res bad", "200 OK  (Allow-Origin missing)\n✖ CORS error: response blocked from JS", "Server ne kaam kar diya, lekin browser ne jawab chhupa liya.", "The server did the work, but the browser hides the answer."));
   }
   $("#cflow").innerHTML = "";
+  if (!animate) { $("#cflow").innerHTML = steps.join(""); return; }
   steps.forEach((s, i) => timers.push(setTimeout(() => $("#cflow").insertAdjacentHTML("beforeend", s), i * 800)));
 }
-$("#crun").onclick = cors;
-$$("#cm,#ca,#cj,#cs").forEach(e => e.onchange = cors);
-cors();
+$("#crun").onclick = () => cors(true);
+$$("#cm,#ca,#cj,#cs").forEach(e => e.onchange = () => cors(true));
+cors(false);
 
 // Status codes
 const CODES = [[100, "Continue", "Headers mil gaye, ab body bhejo (large uploads).", "Headers received, send the body (large uploads)."], [101, "Switching Protocols", "HTTP se WebSocket upgrade.", "Upgrade from HTTP to WebSocket."], [200, "OK", "Successful. Sabse common.", "Success, the most common."], [201, "Created", "Naya resource bana (POST).", "A resource was created."], [204, "No Content", "Success, body nahi: preflight, delete.", "Success with no body: preflight, delete."], [301, "Moved Permanently", "/user hamesha ke liye /person ho gaya; purane clients nahi tootenge.", "/user moved to /person for good; old clients keep working."], [302, "Found (temporary)", "Campaign ke kuch ghanton ka redirect; baad mein original URL.", "A campaign redirect for a few hours; keep using the original."], [304, "Not Modified", "Cached copy use karo.", "Use your cached copy."], [400, "Bad Request", "Data invalid: number ki jagah string.", "Invalid data, e.g. a string where a number is due."], [401, "Unauthorized", "Token missing/expired. Client logout karke login bole.", "Missing or expired credentials. Ask the user to log in."], [403, "Forbidden", "Logged in ho, lekin user B ka resource delete nahi kar sakte.", "Authenticated, but you cannot delete user B's resource."], [404, "Not Found", "Galat URL ya resource hata diya.", "Wrong URL or removed resource."], [405, "Method Not Allowed", "PUT ki jagah PATCH bhej diya.", "Wrong method for this route."], [409, "Conflict", "Is naam ka folder pehle se hai.", "A folder with that name already exists."], [429, "Too Many Requests", "Rate limit cross.", "Rate limit exceeded."], [500, "Internal Server Error", "Unhandled exception. Security ke liye details client ko mat do.", "Unhandled failure. Do not leak details to the client."], [501, "Not Implemented", "Yeh functionality server support nahi karta (shayad future mein).", "Not supported, perhaps in future."], [502, "Bad Gateway", "Proxy (Nginx/LB) ko upstream se invalid response.", "A proxy got an invalid upstream response."], [503, "Service Unavailable", "Overload ya maintenance; baad mein try karo.", "Overload or maintenance; retry later."], [504, "Gateway Timeout", "Nginx ko peeche wale server se time pe jawab nahi mila.", "The proxy timed out waiting for the server."]];
-$("#codes").innerHTML = CODES.map(c => `<button data-c="${c[0]}">${c[0]}</button>`).join("");
+$("#codes").innerHTML = [1, 2, 3, 4, 5].map(g => {
+  const items = CODES.filter(c => Math.floor(c[0] / 100) === g);
+  return `<div class="chip-row"><span class="chip-grp">${g}xx</span>${items.map(c => `<button data-c="${c[0]}">${c[0]}</button>`).join("")}</div>`;
+}).join("");
 pick("data-c", n => { const c = CODES.find(x => x[0] == n); $("#codesay").innerHTML = `<b>${c[0]} ${c[1]}</b><br>${both(c[2], c[3])}`; });
 $('[data-c="200"]').click();
 

@@ -1,0 +1,5 @@
+{"slug":"backend-scaling-performance-part-1","file":"scaling-1.html","summary":[
+["Performance averages se nahi, P50/P90/P99 percentiles aur utilization se naapo; 100% utilization pe latency exponentially badhti hai, isliye 60-80% headroom rakhna zaroori hai.","Measure performance with P50/P90/P99 percentiles rather than averages; latency explodes exponentially near 100% utilization, so keep 20-40% headroom."],
+["Kabhi guess mat karo, pehle measure karo: CPU-bound bugs ke liye profilers/flame graphs aur IO-bound bottlenecks ke liye distributed tracing use karo.","Never guess—measure first: use profilers and flame graphs for CPU-bound work, and distributed tracing for IO-bound bottlenecks."],
+["Database bottlenecks N+1 queries (bulk fetch/JOINs), missing indexes (EXPLAIN ANALYZE, write overhead) aur connection pooling (PgBouncer) se solve hote hain; uske baad caching aur vertical vs horizontal scaling aate hain.","Fix database bottlenecks via bulk fetches (N+1), targeted indexes (EXPLAIN ANALYZE) and external pooling (PgBouncer), then layer caching and vertical or horizontal scaling."]
+]}

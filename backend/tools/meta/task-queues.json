@@ -1,0 +1,5 @@
+{"slug":"task-queues-and-background-jobs","file":"task-queues.html","summary":[
+["Jo kaam request-response ke turant baad zaroori nahi (emails, reports, media processing), use background queue mein bhej kar API ko fast rakho.","Offload work that does not need to finish inside the request-response cycle (emails, reports, media processing) to keep the API fast."],
+["Producer task ko JSON mein serialize karke broker (RabbitMQ, Redis, SQS) mein daalta hai; alag process mein worker dequeue karke chalata hai.","A producer serializes the task to JSON into a broker (RabbitMQ, Redis, SQS); a separate worker process dequeues and executes it."],
+["Retries (exponential backoff), visibility timeout aur idempotency ensure karte hain ki external service fail hone ya worker crash hone par kaam khoye nahi.","Retries (exponential backoff), visibility timeouts and idempotency ensure work is neither lost nor corrupted on failures or worker crashes."]
+]}

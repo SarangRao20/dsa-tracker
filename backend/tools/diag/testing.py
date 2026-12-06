@@ -1,0 +1,22 @@
+b=""
+for i,(n,a,b2) in enumerate((("Small",("sirf ek process","single process only"),"no network, DB, disk"),("Medium","same machine","local DB, Redis"),("Large",("kuch bhi","anything"),("internet bhi","even internet")))):
+    x=4+i*232; b+=box(x,30,208,76,n,a,b2,c="acc" if i==0 else "")
+    if i<2: b+=arrow(x+211,68,x+229,68)
+b+=T(4,18,("tez, deterministic","fast, deterministic"),"m","start")+T(676,18,("dheema, flaky hone ka chance","slow, risk of flakiness"),"m","end")
+add("testing.html","sizes",svg(114,b),"Test ka size is baat se tay hota hai ki woh kya chhoo sakta hai.","A test's size is set by what it is allowed to touch.")
+b=(f'<rect x="4" y="6" width="672" height="196" rx="12" class="zone"/>'+T(20,28,("Imperative shell: patli layer","Imperative shell: thin layer"),"b","start")
+ +box(230,64,220,90,"Functional core","pure functions","decisions, rules",c="acc")
+ +box(24,84,130,50,"HTTP handler")+arrow(156,109,226,109,"values")
+ +box(526,50,132,44,"Postgres")+box(526,124,132,44,"Payments, email")
+ +arrow(452,90,522,74)+arrow(452,128,522,144))
+add("testing.html","di",svg(208,b),"Logic beech mein pure rakho; bahar ki duniya se baat sirf shell kare.","Keep logic pure in the middle; only the shell talks to the outside world.")
+b=(box(4,60,190,60,"Container start",("~7 s, ek baar","~7 s, once"))+arrow(196,90,236,90)+box(240,60,190,60,"Template DB",("migrations yahan","migrations here"),c="acc"))
+for i in range(3):
+    y=6+i*62; b+=box(490,y,186,46,("Test "+str(i+1)+" ka DB","Test "+str(i+1)+" DB"),("copy, kuch ms","copy, a few ms"))+arrow(432,90,486,y+23)
+add("testing.html","db",svg(184,b),"Ek container, ek template, aur har test ka apna copy database.","One container, one template, and a private database copy per test.")
+b=(box(20,20,180,64,"Red",("failing test likho","write failing test"),c="bad")+box(250,20,180,64,"Green",("sabse chhota code","minimal passing code"),c="acc")+box(480,20,180,64,"Refactor",("saaf karo, phir chalao","clean up, re-run"))
+ +arrow(202,52,246,52)+arrow(432,52,476,52)+'<path d="M570 86L570 124L110 124L110 88" class="ln" marker-end="url(#a)"/>'+T(340,116,("agla behaviour","next behaviour"),"m"))
+add("testing.html","tdd",svg(134,b),"TDD ka loop: red, green, refactor.","The TDD loop: red, green, refactor.")
+b=(box(4,70,150,56,("Tera code","Your code"))+arrow(156,98,196,98)+box(200,70,150,56,"Mutants","19 damaged copies")+arrow(352,98,392,98)+box(396,70,110,56,"Test suite")
+ +arrow(508,86,548,40)+arrow(508,110,548,156,c="bad")+box(552,12,124,56,"Killed","10: test fail",c="acc")+box(552,128,124,56,"Survived","9: test pass",c="bad"))
+add("testing.html","mutation",svg(190,b),"Demo mein 19 mein se 10 mutants mare: score 52.63%.","In the demo 10 of 19 mutants were killed: a score of 52.63%.")

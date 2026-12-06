@@ -1,0 +1,18 @@
+b=(box(4,86,130,56,"Browser","user input")+box(250,86,170,56,"Backend",("kai languages","many languages"),c="acc")+arrow(136,114,246,114,"input")
+ +box(536,6,140,52,"Database","SQL")+box(536,88,140,52,"OS shell","commands")+box(536,170,140,52,"Browser page","HTML, JS")
+ +arrow(422,98,532,32)+arrow(422,114,532,114)+arrow(422,130,532,196)
+ +T(340,206,("boundary paar = khatra","crossing boundary = risk"),"m"))
+add("security.html","boundaries",svg(230,b),"Ek language ka input doosri mein jaake command ban sakta hai.","Input from one language can turn into a command in another.")
+b=(T(4,22,("Concatenation: data aur code mil gaye","Concatenation: data and code mixed"),"b","start")+box(4,34,190,52,"Template + input")+arrow(198,60,300,60)+box(304,34,170,52,("Ek SQL string","One SQL string"))+arrow(478,60,522,60,c="bad")+box(526,34,150,52,"Input = code",c="bad")
+ +T(4,128,("Parameterized: alag alag bhejo","Parameterized: send separately"),"b","start")+box(4,140,190,44,"Template with $1")+box(4,194,190,44,"Values")+box(304,166,170,46,"Database")+arrow(198,162,300,180)+arrow(198,216,300,198)+arrow(478,189,522,189)+box(526,166,150,46,"Input = data",c="acc"))
+add("security.html","params",svg(246,b),"Parameterized query structure ko data se alag rakhti hai.","A parameterized query keeps structure apart from data.")
+add("security.html","jwt",sequence(["Client","API server"],[(0,1,"email + password",""),(1,0,"signed access + refresh token",""),(0,1,"request + access token",""),(1,0,"401: access token expired",""),(0,1,("refresh token bhejo","send refresh token"),""),(1,0,("nayi token pair","new token pair"),"")]),"Short access token aur refresh flow.","The short-lived access token and refresh flow.")
+b=(box(4,70,130,56,"User A","logged in",c="acc")+box(280,10,190,52,("Apne resources","Own resources"),"allowed")+box(280,134,190,52,("User B ka data","User B's data"),"horizontal",c="bad")+box(520,70,156,56,"Admin functions","vertical",c="bad")
+ +arrow(136,84,276,38)+arrow(136,112,276,158,c="bad")+arrow(136,98,516,98,("role check nahi","missing role check"),"bad"))
+add("security.html","idor",svg(196,b),"Horizontal: doosre user ka data. Vertical: upar ke privileges.","Horizontal reaches another user's data; vertical reaches higher privilege.")
+add("security.html","csrf",sequence([("Tera browser","Your browser"),"evil.com","bank.com"],[(0,2,("login, cookie mili","login, got cookie"),""),(0,1,"page visit",""),(1,0,"auto-submit form",""),(0,2,"forged request + cookie","bad"),("note",2,("SameSite / token rokta hai","SameSite / token blocks it"),"acc")]),"CSRF: browser cookie apne aap laga deta hai.","CSRF: the browser attaches the cookie by itself.")
+b=""
+for i,(n,s) in enumerate((("1. Input validation",("har cheez check","validate everything")),("2. Parameterized operations","no string joining"),("3. Authorization",("access ki jagah pe","at point of access")),("4. Headers, policies","CSP, CORS"),("5. Monitoring, logs","alerts"))):
+    y=6+i*58; b+=box(160,y,360,46,n,s,c="acc" if i==0 else "")
+    if i<4: b+=arrow(340,y+47,340,y+57)
+add("security.html","layers",svg(290,b),"Ek layer chuke toh agli pakde.","When one layer misses, the next catches it.")

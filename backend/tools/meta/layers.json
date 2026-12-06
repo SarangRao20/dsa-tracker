@@ -1,0 +1,5 @@
+{"slug":"controllers-services-repositories-middlewares","file":"layers.html","summary":[
+["Handler HTTP sambhalta hai (bind, validate, transform, status code), service asli processing aur orchestration karti hai, repository sirf database queries.","The handler deals with HTTP (bind, validate, transform, status code), the service does processing and orchestration, the repository only runs database queries."],
+["Middleware request, response aur next pata hai; CORS, auth, rate limit, logging, error handling jaise common kaam ek jagah karta hai, aur order matter karta hai.","Middleware receives request, response and next; it centralises CORS, auth, rate limiting, logging and error handling, and its order matters."],
+["Request context ek request tak seemit key value storage hai: verified user ID, request ID aur deadlines isi se aage jaate hain.","Request context is key value storage scoped to one request, carrying the verified user ID, request ID and deadlines downstream."]
+]}

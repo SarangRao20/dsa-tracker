@@ -1,0 +1,4 @@
+{"slug":"caching-internals-and-patterns","file":"caching.html","summary":[
+["Caching data ke ek subset ko tez jagah rakhta hai taaki bhaari computation ya bada data baar-baar na bhejna pade.","Caching keeps a subset of data somewhere fast so that heavy computation or large transfers are not repeated."],
+["Yeh har level pe hai: CDN aur DNS network pe, L1 se L3 aur RAM hardware pe, aur Redis jaise in-memory key-value databases software mein.","It exists at every level: CDN and DNS on the network, L1 to L3 and RAM in hardware, and in-memory key-value databases such as Redis in software."],
+["Lazy caching ya write through, TTL aur LRU/LFU eviction samjho; use cases hain query results, sessions, external APIs aur rate limiting.","Know lazy caching versus write through, TTL and LRU/LFU eviction; typical uses are query results, sessions, external APIs and rate limiting."]]}

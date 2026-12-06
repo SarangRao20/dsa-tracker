@@ -1,0 +1,5 @@
+{"slug":"backend-scaling-and-performance-engineering","file":"scaling-2.html","summary":[
+["Horizontal scaling tabhi kaam karti hai jab servers stateless hon: sessions Redis mein, files S3/R2 mein, aur load balancer health checks + least-connections se traffic baante.","Horizontal scaling requires stateless servers: keep sessions in Redis, files in S3/R2, and route traffic with load balancer health checks and smart algorithms."],
+["Databases read replicas (replication lag trade-off ke saath) aur sharding se scale hote hain; CDNs/edge computing speed-of-light latency, origin load aur DDoS kam karte hain.","Databases scale via read replicas (trading off replication lag) and sharding; CDNs and edge computing cut speed-of-light latency, origin load and DDoS impact."],
+["Microservices, serverless aur async queues sab trade-offs laate hain: pehle measure karo, simple architecture (monolith + indexes) chuno, aur observability day one se rakho.","Microservices, serverless and async queues all carry trade-offs: measure first, prefer simple architectures, and enable observability from day one."]
+]}

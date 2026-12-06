@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>DSA.181 — Multi-Sheet Practice Tracker</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23131315'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%234edea3' font-family='monospace' font-weight='700' font-size='15'>&lt;/&gt;</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 10.6V15.4M8.2 19.4V15.4H23.8V18.6' fill='none' stroke='%231d1b18' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/%3E%3Crect x='9' y='2.4' width='14' height='8.6' rx='2.6' fill='%23cfe3b2' stroke='%231d1b18' stroke-width='2'/%3E%3Crect x='2' y='19.4' width='12.4' height='9' rx='2.6' fill='%23fcd4ad' stroke='%231d1b18' stroke-width='2'/%3E%3Crect x='17.6' y='19.4' width='12.4' height='9' rx='2.6' fill='%23e7ddf5' stroke='%231d1b18' stroke-width='2'/%3E%3C/svg%3E" />
   <link href="https://fonts.googleapis.com" rel="preconnect" />
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script src="backend-handbook.js"></script>
+  <script src="backend/chapters.js"></script>
   <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
@@ -109,6 +109,74 @@
     };
   </script>
   <style>
+    :root {
+      --paper: #f4ebe0;
+      --paper-2: #f7efe4;
+      --card: #f8f0e6;
+      --card-2: #fbf6ef;
+      --line: #ddd3c5;
+      --line-strong: #c6bbac;
+      --ink: #1d1b18;
+      --ink-2: #34302b;
+      --muted: #6f6961;
+      --green: #cfe3b2;
+      --green-2: #b2d491;
+      --green-tile: #e8efd9;
+      --green-ink: #2a7a3d;
+      --green-hl: rgba(178, 212, 145, 0.85);
+      --rust: #b8602f;
+      --red: #b84032;
+      --drop: #1d1b18;
+      --pop-shadow: 1.5px 2.5px 0 var(--drop);
+      --card-hi: rgba(255, 255, 255, 0.65);
+      --card-lo: rgba(80, 60, 35, 0.06);
+      --card-sh: rgba(80, 60, 35, 0.25);
+    }
+    html.dark {
+      --paper: #211e1a;
+      --paper-2: #25211c;
+      --card: #26231e;
+      --card-2: #1c1915;
+      --line: #342f28;
+      --line-strong: #4f473d;
+      --ink: #efe6d6;
+      --ink-2: #ddd3c2;
+      --muted: #a3998b;
+      --green: #3f4c2b;
+      --green-2: #2e3b22;
+      --green-tile: #2e3b22;
+      --green-ink: #7fc278;
+      --green-hl: rgba(104, 146, 64, 0.65);
+      --rust: #d97a4f;
+      --red: #e57368;
+      --drop: #050403;
+      --pop-shadow: 1.5px 2.5px 0 var(--drop);
+      --card-hi: rgba(255, 240, 220, 0.04);
+      --card-lo: rgba(0, 0, 0, 0.14);
+      --card-sh: rgba(0, 0, 0, 0.45);
+    }
+
+    body {
+      background-color: var(--paper) !important;
+      color: var(--ink) !important;
+      font-feature-settings: "calt" 0, "liga" 0;
+    }
+    /* Subtle paper grain overlay (inspired by designed-to-scale) */
+    body::after {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      opacity: 0.038;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.18 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    html.dark body::after {
+      opacity: 0.045;
+      mix-blend-mode: soft-light;
+    }
+
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
       font-size: 16px;
@@ -118,36 +186,102 @@
     .icon-filled {
       font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
     }
-    html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
-    html:not(.dark) aside,
-    html:not(.dark) header.md\:hidden,
-    html:not(.dark) .bg-surface-container-low { background-color: #ffffff !important; }
-    html:not(.dark) .bg-background,
-    html:not(.dark) .bg-background\/95 { background-color: #f8fafc !important; }
-    html:not(.dark) .bg-surface-container-lowest { background-color: #f1f5f9 !important; }
-    html:not(.dark) .bg-surface-container-high { background-color: #e2e8f0 !important; }
-    html:not(.dark) .text-on-surface,
-    html:not(.dark) .text-on-background { color: #0f172a !important; }
-    html:not(.dark) .text-on-surface-variant { color: #475569 !important; }
-    html:not(.dark) .border-outline-variant,
-    html:not(.dark) .divide-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: #cbd5e1 !important; }
-    html:not(.dark) .bg-primary { background-color: #0f172a !important; }
-    html:not(.dark) .text-secondary { color: #059669 !important; }
-    html:not(.dark) .bg-secondary { background-color: #059669 !important; }
-    html:not(.dark) .text-tertiary-fixed-dim { color: #d97706 !important; }
-    html:not(.dark) .text-error { color: #dc2626 !important; }
-    html:not(.dark) pre.text-on-surface { color: #0f172a !important; }
+
+    /* Warm paper & ink semantic token overrides */
+    .bg-background, main.bg-background { background-color: var(--paper) !important; }
+    .bg-surface-container-low, aside { background-color: var(--card) !important; }
+    .bg-surface-container-lowest { background-color: var(--card-2) !important; }
+    .bg-surface-container-high { background-color: var(--paper-2) !important; }
+    .text-on-surface, .text-on-background { color: var(--ink) !important; }
+    .text-on-surface-variant { color: var(--muted) !important; }
+    .border-outline-variant,
+    .divide-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: var(--line) !important; }
+    .bg-primary { background-color: var(--ink) !important; }
+    .text-primary { color: var(--ink) !important; }
+    .text-secondary { color: var(--green-ink) !important; }
+    .bg-secondary { background-color: var(--green-ink) !important; }
+    .text-on-secondary { color: var(--paper) !important; }
+    .text-tertiary-fixed-dim { color: var(--rust) !important; }
+    .bg-tertiary-fixed-dim { background-color: var(--rust) !important; }
+    .text-error { color: var(--red) !important; }
+    pre.text-on-surface { color: var(--ink) !important; }
+
+    /* Tactile editorial cards & pop buttons */
+    .paper-card {
+      background: var(--card) !important;
+      border: 1px solid var(--line-strong) !important;
+      box-shadow: inset 0 1px 0 var(--card-hi), 0 1px 0 var(--card-lo), 0 10px 22px -16px var(--card-sh);
+      border-radius: 12px !important;
+    }
+    .topbar-paper {
+      background: var(--paper) !important;
+      border-bottom: 1px solid var(--line-strong) !important;
+      box-shadow: 0 1px 0 var(--card-hi), 0 6px 16px -14px var(--card-sh);
+    }
+    .btn-pop {
+      background: var(--green) !important;
+      border: 1.5px solid var(--ink) !important;
+      box-shadow: var(--pop-shadow) !important;
+      color: var(--ink) !important;
+      font-weight: 700 !important;
+      border-radius: 8px !important;
+    }
+    .btn-pop:active {
+      transform: translate(1px, 1px);
+      box-shadow: 0.5px 1px 0 var(--drop) !important;
+    }
+    .sheet-tab-btn {
+      font-family: "JetBrains Mono", monospace !important;
+      border: 1.5px solid transparent;
+      border-radius: 8px !important;
+    }
+    .sheet-tab-btn.is-active {
+      background: var(--green) !important;
+      border: 1.5px solid var(--ink) !important;
+      box-shadow: var(--pop-shadow);
+      color: var(--ink) !important;
+      font-weight: 700 !important;
+    }
+    .brand-hl {
+      background: linear-gradient(transparent 58%, var(--green-hl) 58%);
+      padding: 0 2px;
+    }
+    .problem-row {
+      background-color: transparent !important;
+    }
+    .problem-row:hover {
+      background-color: var(--paper-2) !important;
+    }
+    .table-head-paper {
+      background-color: var(--paper-2) !important;
+    }
+    .nav-item-active {
+      background-color: var(--green-tile) !important;
+      border: 1px solid var(--line-strong) !important;
+      color: var(--ink) !important;
+      font-weight: 600 !important;
+    }
+    .filter-pill.is-active {
+      background: var(--green) !important;
+      border: 1.5px solid var(--ink) !important;
+      box-shadow: 1px 1.5px 0 var(--drop) !important;
+      color: var(--ink) !important;
+      font-weight: 700 !important;
+    }
+    .filter-pill {
+      border: 1.5px solid transparent;
+    }
   </style>
 </head>
 <body class="bg-background text-on-background font-body-md text-body-md antialiased selection:bg-surface-container-highest selection:text-on-surface">
 
   <!-- Mobile Top Bar -->
-  <header class="md:hidden flex items-center justify-between px-space-md py-space-sm bg-surface-container-low border-b border-outline-variant sticky top-0 z-30">
-    <div class="flex items-center gap-space-sm">
-      <span class="font-headline-sm text-headline-sm font-semibold text-on-surface">DSA.SHEET</span>
-      <span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant">PYTHON 3</span>
+  <header class="md:hidden flex items-center justify-between px-space-md py-space-sm topbar-paper sticky top-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <svg class="w-6 h-6 shrink-0" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10.6V15.4M8.2 19.4V15.4H23.8V18.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="9" y="2.4" width="14" height="8.6" rx="2.6" fill="#cfe3b2" stroke="#1d1b18" stroke-width="2"/><rect x="2" y="19.4" width="12.4" height="9" rx="2.6" fill="#fcd4ad" stroke="#1d1b18" stroke-width="2"/><rect x="17.6" y="19.4" width="12.4" height="9" rx="2.6" fill="#e7ddf5" stroke="#1d1b18" stroke-width="2"/></svg>
+      <span class="font-label-md text-[16px] font-bold tracking-tight text-on-surface"><span class="brand-hl">DSA.181</span></span>
     </div>
-    <button aria-label="Toggle navigation" class="p-1.5 rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" id="mobile-menu-btn" type="button">
+    <button aria-label="Toggle navigation" class="p-1.5 rounded-lg border border-outline-variant text-on-surface-variant hover:text-on-surface transition-colors duration-150" id="mobile-menu-btn" type="button">
       <span class="material-symbols-outlined">menu</span>
     </button>
   </header>
@@ -159,9 +293,10 @@
     <div class="flex flex-col justify-between h-full p-space-md">
       <div class="flex flex-col min-h-0 flex-1">
         <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant">
-          <div class="flex items-center gap-space-sm">
-            <span class="text-headline-sm font-headline-sm font-semibold text-on-surface">DSA.SHEET</span>
-            <span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant">PYTHON 3</span>
+          <div class="flex items-center gap-2.5">
+            <svg class="w-6 h-6 shrink-0" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10.6V15.4M8.2 19.4V15.4H23.8V18.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="9" y="2.4" width="14" height="8.6" rx="2.6" fill="#cfe3b2" stroke="#1d1b18" stroke-width="2"/><rect x="2" y="19.4" width="12.4" height="9" rx="2.6" fill="#fcd4ad" stroke="#1d1b18" stroke-width="2"/><rect x="17.6" y="19.4" width="12.4" height="9" rx="2.6" fill="#e7ddf5" stroke="#1d1b18" stroke-width="2"/></svg>
+            <span class="font-label-md text-[16px] font-bold tracking-tight text-on-surface"><span class="brand-hl">DSA.181</span></span>
+            <span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant">PY3</span>
           </div>
           <button class="md:hidden p-1 rounded text-on-surface-variant hover:text-on-surface" id="mobile-close-btn" type="button">
             <span class="material-symbols-outlined">close</span>
@@ -219,22 +354,22 @@
   <!-- Main Content Area -->
   <main class="md:pl-64 min-h-screen bg-background">
     <!-- Top Sheet Tabs + Toolbar -->
-    <div class="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-outline-variant px-space-md md:px-space-lg py-space-sm space-y-space-sm">
+    <div class="sticky top-0 z-20 topbar-paper px-space-md md:px-space-lg py-2.5 space-y-space-sm">
       <!-- Sheet Switcher Tabs -->
       <div class="flex flex-wrap items-center justify-between gap-space-sm">
-        <div class="inline-flex flex-wrap items-center p-0.5 bg-surface-container-low border border-outline-variant rounded-lg" id="sheet-tabs">
-          <button class="sheet-tab-btn px-3 py-1 rounded text-label-lg font-label-lg bg-surface-container-high text-on-surface transition-colors duration-150" data-sheet="hybrid" type="button">Hybrid 181</button>
-          <button class="sheet-tab-btn px-3 py-1 rounded text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-sheet="neetcode" type="button">NeetCode 150</button>
-          <button class="sheet-tab-btn px-3 py-1 rounded text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-sheet="a2z" type="button">Striver A2Z</button>
-          <button class="sheet-tab-btn px-3 py-1 rounded text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 inline-flex items-center gap-1" data-sheet="algo" type="button">
+        <div class="inline-flex flex-wrap items-center gap-1.5" id="sheet-tabs">
+          <button class="sheet-tab-btn is-active px-3 py-1.5 text-label-lg font-label-lg transition-all duration-150" data-sheet="hybrid" type="button">Hybrid 181</button>
+          <button class="sheet-tab-btn px-3 py-1.5 text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-sheet="neetcode" type="button">NeetCode 150</button>
+          <button class="sheet-tab-btn px-3 py-1.5 text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-sheet="a2z" type="button">Striver A2Z</button>
+          <button class="sheet-tab-btn px-3 py-1.5 text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150 inline-flex items-center gap-1" data-sheet="algo" type="button">
             <span class="material-symbols-outlined" style="font-size:14px;">category</span>
             <span>By Algorithm</span>
           </button>
-          <button class="sheet-tab-btn px-3 py-1 rounded text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 inline-flex items-center gap-1" data-sheet="sd" type="button">
+          <button class="sheet-tab-btn px-3 py-1.5 text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150 inline-flex items-center gap-1" data-sheet="sd" type="button">
             <span class="material-symbols-outlined" style="font-size:14px;">architecture</span>
             <span>System Design</span>
           </button>
-          <button class="sheet-tab-btn px-3 py-1 rounded text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150 inline-flex items-center gap-1" data-sheet="backend" type="button">
+          <button class="sheet-tab-btn px-3 py-1.5 text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150 inline-flex items-center gap-1" data-sheet="backend" type="button">
             <span class="material-symbols-outlined" style="font-size:14px;">menu_book</span>
             <span>Backend Handbook</span>
           </button>
@@ -271,18 +406,18 @@
           <input class="w-full pl-8 pr-3 py-1.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-outline transition-colors duration-150" id="search-input" placeholder="Search problems, algorithms, patterns..." type="text" />
         </div>
 
-        <div class="inline-flex items-center p-0.5 bg-surface-container-low border border-outline-variant rounded-lg" id="status-filter">
-          <button class="filter-status-btn px-2.5 py-1 rounded text-label-lg font-label-lg bg-surface-container-high text-on-surface transition-colors duration-150" data-status="all" type="button">All</button>
-          <button class="filter-status-btn px-2.5 py-1 rounded text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="todo" type="button">Todo</button>
-          <button class="filter-status-btn px-2.5 py-1 rounded text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="done" type="button">Done</button>
-          <button class="filter-status-btn px-2.5 py-1 rounded text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="rev" type="button">Revision</button>
+        <div class="inline-flex items-center gap-0.5 p-0.5 bg-surface-container-low border border-outline-variant rounded-lg" id="status-filter">
+          <button class="filter-status-btn filter-pill is-active px-2.5 py-1 rounded-md text-label-lg font-label-lg transition-all duration-150" data-status="all" type="button">All</button>
+          <button class="filter-status-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-status="todo" type="button">Todo</button>
+          <button class="filter-status-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-status="done" type="button">Done</button>
+          <button class="filter-status-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-status="rev" type="button">Revision</button>
         </div>
 
-        <div class="inline-flex items-center p-0.5 bg-surface-container-low border border-outline-variant rounded-lg" id="difficulty-filter">
-          <button class="filter-diff-btn px-2.5 py-1 rounded text-label-lg font-label-lg bg-surface-container-high text-on-surface transition-colors duration-150" data-diff="all" type="button">All</button>
-          <button class="filter-diff-btn px-2.5 py-1 rounded text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-diff="Easy" type="button">Easy</button>
-          <button class="filter-diff-btn px-2.5 py-1 rounded text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-diff="Medium" type="button">Medium</button>
-          <button class="filter-diff-btn px-2.5 py-1 rounded text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-diff="Hard" type="button">Hard</button>
+        <div class="inline-flex items-center gap-0.5 p-0.5 bg-surface-container-low border border-outline-variant rounded-lg" id="difficulty-filter">
+          <button class="filter-diff-btn filter-pill is-active px-2.5 py-1 rounded-md text-label-lg font-label-lg transition-all duration-150" data-diff="all" type="button">All</button>
+          <button class="filter-diff-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-diff="Easy" type="button">Easy</button>
+          <button class="filter-diff-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-diff="Medium" type="button">Medium</button>
+          <button class="filter-diff-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-diff="Hard" type="button">Hard</button>
         </div>
       </div>
     </div>
@@ -291,7 +426,7 @@
     <div class="max-w-6xl mx-auto px-space-md md:px-space-lg py-space-lg space-y-space-lg">
       <!-- Month-wise Activity Calendar, Streak & LeetCode Sync Strip -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-space-md" id="stats-strip-section">
-        <div class="lg:col-span-8 bg-surface-container-low border border-outline-variant rounded-xl p-space-md flex flex-col justify-between gap-space-sm">
+        <div class="lg:col-span-8 paper-card p-space-md flex flex-col justify-between gap-space-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-space-sm">
               <button id="cal-prev-btn" class="p-1 rounded border border-outline-variant hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" type="button" title="Previous month">
@@ -317,7 +452,7 @@
           <div class="grid grid-cols-7 gap-1" id="activity-heatmap"></div>
         </div>
 
-        <div class="lg:col-span-4 bg-surface-container-low border border-outline-variant rounded-xl p-space-md flex flex-col justify-between gap-space-sm">
+        <div class="lg:col-span-4 paper-card p-space-md flex flex-col justify-between gap-space-sm">
           <div class="flex items-center justify-between gap-2">
             <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">LeetCode Profile</span>
             <div class="flex items-center gap-1">
@@ -352,7 +487,7 @@
         </div>
 
         <!-- Collapsible Algorithms & Python Templates Panel -->
-        <div class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden hidden" id="templates-card">
+        <div class="paper-card overflow-hidden hidden" id="templates-card">
           <button aria-expanded="true" class="w-full flex items-center justify-between px-space-md py-space-sm border-b border-outline-variant hover:bg-surface-container-high transition-colors duration-150" id="toggle-templates-btn" type="button">
             <span class="flex items-center gap-space-sm font-headline-sm text-headline-sm text-on-surface">
               <span class="material-symbols-outlined text-on-surface-variant">code</span>
@@ -380,35 +515,30 @@
       </section>
 
       <!-- Backend Handbook Reader (shown only in Backend Handbook tab) -->
-      <section class="hidden bg-surface-container-low border border-outline-variant rounded-xl p-space-lg space-y-space-md" id="backend-reader-section">
+      <section class="hidden paper-card p-space-lg space-y-space-md" id="backend-reader-section">
         <div class="flex flex-wrap items-center justify-between gap-space-sm border-b border-outline-variant pb-space-md">
           <div>
-            <span class="font-label-sm text-label-sm text-secondary uppercase" id="reader-chapter-num">Chapter 01</span>
-            <h2 class="font-headline-md text-headline-md text-on-surface mt-0.5" id="reader-chapter-title">Title</h2>
+            <span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider" id="reader-chapter-num">Chapter 01</span>
+            <h2 class="font-label-md text-[20px] font-bold text-on-surface mt-0.5 tracking-tight" id="reader-chapter-title">Title</h2>
           </div>
-          <button id="reader-done-btn" class="px-3 py-1.5 rounded-lg border font-label-lg text-label-lg transition-colors duration-150 inline-flex items-center gap-1.5" type="button">
-            <span class="material-symbols-outlined" style="font-size:16px;">check_circle</span>
-            <span id="reader-done-lbl">Mark Chapter Read</span>
-          </button>
-        </div>
-        <div class="space-y-space-md text-body-lg leading-relaxed">
-          <div class="p-space-md rounded-lg bg-surface-container-lowest border border-outline-variant">
-            <div class="font-label-sm text-label-sm text-on-surface-variant uppercase mb-1">1. Core Mental Model (Why It Exists)</div>
-            <p class="text-on-surface m-0" id="reader-summary"></p>
-          </div>
-          <div id="reader-diagram" class="hidden rounded-lg bg-surface-container-lowest border border-outline-variant p-space-md overflow-x-auto"></div>
-          <div id="reader-sections" class="space-y-space-md"></div>
-          <div class="p-space-md rounded-lg bg-tertiary-fixed-dim/10 border border-tertiary-fixed-dim/25">
-            <div class="font-label-sm text-label-sm text-tertiary-fixed-dim uppercase mb-1">3. Production Pitfall / Interview Gotcha</div>
-            <p class="text-on-surface text-body-md m-0" id="reader-gotcha"></p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex items-center gap-1 p-1 rounded-lg border border-outline-variant bg-surface-container-lowest" role="group" aria-label="Lesson language">
+              <button id="reader-lang-hi" class="px-3 py-1 font-label-md text-label-md rounded-md transition-all duration-150" type="button">Hinglish</button>
+              <button id="reader-lang-en" class="px-3 py-1 font-label-md text-label-md rounded-md transition-all duration-150" type="button">English</button>
+            </div>
+            <button id="reader-done-btn" class="px-3.5 py-1.5 rounded-lg border font-label-md text-label-md transition-all duration-150 inline-flex items-center gap-1.5" type="button">
+              <span class="material-symbols-outlined" style="font-size:16px;">check_circle</span>
+              <span id="reader-done-lbl">Mark Chapter Read</span>
+            </button>
           </div>
         </div>
+        <iframe id="backend-lesson-frame" title="Backend Lesson" class="w-full border-0 rounded-lg" style="min-height:720px;background:transparent;" scrolling="no"></iframe>
         <div class="flex items-center justify-between pt-space-md border-t border-outline-variant">
-          <button id="reader-prev-btn" class="px-3 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container-high font-label-lg text-label-lg text-on-surface inline-flex items-center gap-1" type="button">
+          <button id="reader-prev-btn" class="px-3.5 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container-high font-label-md text-label-md text-on-surface inline-flex items-center gap-1.5 transition-colors" type="button">
             <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span>
             <span>Previous</span>
           </button>
-          <button id="reader-next-btn" class="px-3 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container-high font-label-lg text-label-lg text-on-surface inline-flex items-center gap-1" type="button">
+          <button id="reader-next-btn" class="px-3.5 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container-high font-label-md text-label-md text-on-surface inline-flex items-center gap-1.5 transition-colors" type="button">
             <span>Next</span>
             <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span>
           </button>
@@ -416,8 +546,8 @@
       </section>
 
       <!-- Problem List Table -->
-      <section class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden" id="problem-table-section">
-        <div class="hidden md:grid md:grid-cols-12 items-center px-space-md py-space-sm border-b border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+      <section class="paper-card overflow-hidden" id="problem-table-section">
+        <div class="hidden md:grid md:grid-cols-12 items-center px-space-md py-space-sm border-b border-outline-variant table-head-paper font-label-sm text-label-sm text-on-surface-variant">
           <div class="col-span-1">Done</div>
           <div class="col-span-4">Problem</div>
           <div class="col-span-3">Algorithm</div>
@@ -431,8 +561,8 @@
   </main>
 
   <!-- 4-Step Loop & Constraints Modal -->
-  <div class="fixed inset-0 z-50 hidden items-center justify-center bg-surface-container-lowest/80 p-space-md" id="guide-modal">
-    <div class="bg-surface-container-low border border-outline-variant rounded-xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-space-lg space-y-space-md">
+  <div class="fixed inset-0 z-50 hidden items-center justify-center p-space-md" style="background: rgba(29, 27, 24, 0.45);" id="guide-modal">
+    <div class="paper-card max-w-3xl w-full max-h-[88vh] overflow-y-auto p-space-lg space-y-space-md">
       <div class="flex items-center justify-between border-b border-outline-variant pb-space-sm">
         <h2 class="font-headline-md text-headline-md text-on-surface">4-Step Problem Solving Loop &amp; Constraints</h2>
         <button id="close-guide-btn" class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface" type="button">
@@ -1109,7 +1239,23 @@ function slugify(name) {
   return name.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
 }
 
-// Build "By Algorithm" dynamic sections by deduplicating across all 3 sheets
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+const ALGO_GROUPS = [
+  { group: "Arrays & Strings", algos: ["HashMap / Hashing", "Prefix Sum", "Kadane's Algorithm", "Two Pointers", "Sliding Window", "Boyer-Moore Voting", "Merge Sort / D&C", "Arrays / Greedy", "Matrix", "Strings / Design", "KMP / String Algo"] },
+  { group: "Binary Search", algos: ["Binary Search", "BS on Answer"] },
+  { group: "Stack & Linked List", algos: ["Stack", "Monotonic Stack / Deque", "Fast & Slow Pointers", "Linked List"] },
+  { group: "Trees & BST", algos: ["Tree DFS", "Tree BFS (Level Order)", "BST"] },
+  { group: "Heaps & Tries", algos: ["Heap / Priority Queue", "Heap / Bucket Sort", "Trie"] },
+  { group: "Graphs", algos: ["Graph DFS / Bipartite", "Graph BFS / Multi-Source", "Topological Sort", "Dijkstra / Shortest Path", "Disjoint Set Union (DSU)", "Graph Bridges (Tarjan)"] },
+  { group: "Backtracking & Greedy", algos: ["Backtracking", "Greedy", "Intervals"] },
+  { group: "Dynamic Programming", algos: ["1D / Grid DP", "Knapsack / Subsequence DP", "String / LCS DP", "LIS Pattern", "DP on Stocks", "Partition / Interval DP"] },
+  { group: "Bit & Math", algos: ["Bit Manipulation", "Math / Bit"] }
+];
+
+// Build "By Algorithm" dynamic sections grouped by Domain -> Sub-pattern
 function buildAlgoSections() {
   const map = new Map();
   const seen = new Set();
@@ -1123,14 +1269,31 @@ function buildAlgoSections() {
       map.get(algo).push(p);
     });
   });
-  const sortedAlgos = Array.from(map.keys()).sort();
-  return sortedAlgos.map((algo, idx) => ({
-    id: `alg_${idx}`,
-    short: algo,
-    icon: "category",
-    title: `Algorithm: ${algo}`,
-    problems: map.get(algo)
-  }));
+
+  const out = [];
+  const added = new Set();
+  let idx = 0;
+  ALGO_GROUPS.forEach(g => {
+    g.algos.forEach(algo => {
+      if (map.has(algo)) {
+        added.add(algo);
+        out.push({
+          id: `alg_${idx++}`,
+          group: g.group,
+          short: algo,
+          icon: "category",
+          title: `${g.group} → ${algo}`,
+          problems: map.get(algo)
+        });
+      }
+    });
+  });
+  Array.from(map.keys()).sort().forEach(algo => {
+    if (!added.has(algo)) {
+      out.push({ id: `alg_${idx++}`, group: "Other", short: algo, icon: "category", title: `Pattern: ${algo}`, problems: map.get(algo) });
+    }
+  });
+  return out;
 }
 
 const ALGO_SECTIONS = buildAlgoSections();
@@ -1271,13 +1434,15 @@ let searchQuery = "";
 let templatesExpanded = true;
 let calDate = new Date();
 
-// Sync active sheet tab button UI on load
-document.querySelectorAll(".sheet-tab-btn").forEach(b => {
-  const isSel = b.dataset.sheet === activeSheet;
-  b.classList.toggle("bg-surface-container-high", isSel);
-  b.classList.toggle("text-on-surface", isSel);
-  b.classList.toggle("text-on-surface-variant", !isSel);
-});
+// Sync active sheet tab button UI
+function syncSheetTabButtons() {
+  document.querySelectorAll(".sheet-tab-btn").forEach(b => {
+    const isSel = b.dataset.sheet === activeSheet;
+    b.classList.toggle("is-active", isSel);
+    b.classList.toggle("text-on-surface-variant", !isSel);
+  });
+}
+syncSheetTabButtons();
 
 function getSectionsForSheet(sheet) {
   if (sheet === "hybrid") return HYBRID_SECTIONS;
@@ -1335,14 +1500,22 @@ function render() {
   allBtn.type = "button";
   allBtn.className = `w-full flex items-center justify-between px-space-sm py-1.5 rounded-lg text-body-sm font-body-sm transition-colors duration-150 ${
     activeSectionId === "all"
-      ? "text-on-surface font-medium bg-surface-container-high"
-      : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+      ? "nav-item-active"
+      : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface border border-transparent"
   }`;
   allBtn.innerHTML = `<span class="flex items-center gap-space-sm truncate"><span class="material-symbols-outlined ${activeSectionId === "all" ? "text-primary" : ""}">apps</span><span class="truncate">00. All Sections</span></span>`;
   allBtn.onclick = () => { activeSectionId = "all"; closeMobileNav(); render(); };
   nav.appendChild(allBtn);
 
+  let lastGroup = null;
   sections.forEach(sec => {
+    if (sec.group && sec.group !== lastGroup) {
+      lastGroup = sec.group;
+      const grpEl = document.createElement("div");
+      grpEl.className = "px-space-sm pt-3 pb-1 font-label-sm text-label-sm text-secondary uppercase tracking-wider";
+      grpEl.textContent = sec.group;
+      nav.appendChild(grpEl);
+    }
     let sDone = 0;
     const sTotal = sec.problems.length;
     sec.problems.forEach(item => {
@@ -1359,8 +1532,8 @@ function render() {
     btn.type = "button";
     btn.className = `w-full flex items-center justify-between px-space-sm py-1.5 rounded-lg text-body-sm font-body-sm transition-colors duration-150 ${
       isActive
-        ? "text-on-surface font-medium bg-surface-container-high"
-        : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+        ? "nav-item-active"
+        : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface border border-transparent"
     }`;
     btn.innerHTML = `
       <span class="flex items-center gap-space-sm truncate">
@@ -1450,16 +1623,19 @@ function render() {
       if (q && !name.toLowerCase().includes(q) && !algo.toLowerCase().includes(q) && !hint.toLowerCase().includes(q) && !sec.title.toLowerCase().includes(q)) return;
 
       const url = customUrl || `https://leetcode.com/problems/${slug}/`;
+      const safeName = escapeHtml(name);
+      const safeAlgo = escapeHtml(algo);
+      const safeHint = escapeHtml(hint);
       const titleHtml = url === "#"
-        ? `<span class="font-body-md text-body-md font-medium text-on-surface ${isDone ? "line-through" : ""}">${name}</span>`
+        ? `<span class="font-body-md text-body-md font-medium text-on-surface ${isDone ? "line-through" : ""}">${safeName}</span>`
         : `<a class="font-body-md text-body-md font-medium text-on-surface hover:text-primary inline-flex items-center gap-1 ${isDone ? "line-through" : ""}" href="${url}" target="_blank" rel="noopener">
-             <span>${name}</span>
+             <span>${safeName}</span>
              <span class="material-symbols-outlined text-on-surface-variant shrink-0" style="font-size: 14px;">open_in_new</span>
            </a>`;
       rows.push(`
         <div class="problem-row grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-2 md:gap-0 px-space-md py-3 bg-background hover:bg-surface-container-high transition-colors duration-150 ${isDone ? "opacity-60" : ""}">
           <div class="md:col-span-1 flex items-center">
-            <button onclick="toggleDone('${slug}')" aria-label="Mark ${name} as done" class="w-4 h-4 rounded border flex items-center justify-center transition-colors duration-150 ${
+            <button onclick="toggleDone('${slug}')" aria-label="Mark ${safeName} as done" class="w-4 h-4 rounded border flex items-center justify-center transition-colors duration-150 ${
               isDone
                 ? "border-secondary bg-secondary text-on-secondary"
                 : "border-outline-variant bg-surface-container-lowest hover:border-outline"
@@ -1471,9 +1647,9 @@ function render() {
             ${titleHtml}
           </div>
           <div class="md:col-span-3 pr-2">
-            <span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container-high text-on-surface-variant border border-outline-variant">${algo}</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container-high text-on-surface-variant border border-outline-variant">${safeAlgo}</span>
           </div>
-          <div class="md:col-span-2 font-label-sm text-label-sm text-on-surface-variant pr-2">${hint}</div>
+          <div class="md:col-span-2 font-label-sm text-label-sm text-on-surface-variant pr-2">${safeHint}</div>
           <div class="md:col-span-1">${getDiffBadge(diff)}</div>
           <div class="md:col-span-1 flex md:justify-end">
             <button onclick="toggleRev('${slug}')" aria-label="Toggle revision" class="p-1 rounded transition-colors duration-150 ${
@@ -1522,7 +1698,7 @@ function renderBackendHandbook() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `w-full flex items-center justify-between px-space-sm py-1.5 rounded-lg text-body-sm font-body-sm transition-colors duration-150 ${
-      isActive ? "text-on-surface font-medium bg-surface-container-high" : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+      isActive ? "nav-item-active" : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface border border-transparent"
     }`;
     btn.innerHTML = `
       <span class="flex items-center gap-space-sm truncate">
@@ -1544,49 +1720,76 @@ function renderBackendHandbook() {
   document.getElementById("sidebar-progress-text").textContent = `${done} / ${total} read`;
   document.getElementById("sidebar-progress-pct").textContent = `${pct}%`;
   document.getElementById("sidebar-progress-bar").style.width = `${pct}%`;
-  document.getElementById("phase-kicker").textContent = "Backend Handbook";
-  document.getElementById("phase-solved-label").textContent = `${done} of ${total} chapters read`;
-  document.getElementById("phase-pct-label").textContent = `${pct}%`;
-  document.getElementById("phase-progress-bar").style.width = `${pct}%`;
-  document.getElementById("phase-title").textContent = "Backend Engineering from First Principles";
-  document.getElementById("templates-card").classList.add("hidden");
 
   const idx = BACKEND_CHAPTERS.findIndex(c => c.id === activeSectionId);
   const ch = BACKEND_CHAPTERS[idx];
-  const note = (window.BACKEND_HANDBOOK || {})[ch.slug] || { summary: "", sections: [], gotcha: "" };
   const isDone = !!state.done[ch.slug];
 
   document.getElementById("reader-chapter-num").textContent = `Video ${String(idx + 1).padStart(2, "0")} of ${total}`;
   document.getElementById("reader-chapter-title").textContent = ch.title;
-  document.getElementById("reader-summary").textContent = note.summary;
-  const diagEl = document.getElementById("reader-diagram");
-  if (note.diagram) {
-    diagEl.classList.remove("hidden");
-    diagEl.innerHTML = `<div class="font-label-sm text-label-sm text-secondary uppercase mb-2">Architecture &amp; Flow Diagram</div>${note.diagram}`;
+
+  let storedLang = "hi";
+  try { storedLang = localStorage.getItem("lesson_lang") === "en" ? "en" : "hi"; } catch {}
+  const lang = storedLang;
+  const theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
+  const paintLangBtns = (l) => {
+    const hiBtn = document.getElementById("reader-lang-hi");
+    const enBtn = document.getElementById("reader-lang-en");
+    const onCls = "px-3 py-1 font-label-md text-label-md btn-pop transition-all duration-150";
+    const offCls = "px-3 py-1 font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-150";
+    hiBtn.className = l === "hi" ? onCls : offCls;
+    enBtn.className = l === "en" ? onCls : offCls;
+  };
+  paintLangBtns(lang);
+
+  const frame = document.getElementById("backend-lesson-frame");
+  const lessonFile = (window.LESSONS && window.LESSONS[ch.slug]) || "roadmap.html";
+  const syncFrameState = () => {
+    let curLang = "hi";
+    try { curLang = localStorage.getItem("lesson_lang") === "en" ? "en" : "hi"; } catch {}
+    const curTheme = document.documentElement.classList.contains("dark") ? "dark" : "light";
+    try {
+      frame.contentWindow?.postMessage({ type: "setTheme", theme: curTheme }, "*");
+      frame.contentWindow?.postMessage({ type: "setLang", lang: curLang }, "*");
+    } catch {}
+  };
+  frame.onload = syncFrameState;
+
+  if (frame.dataset.slug !== ch.slug) {
+    frame.dataset.slug = ch.slug;
+    frame.style.height = "720px";
+    frame.src = `backend/${lessonFile}?embed=1&lang=${lang}&theme=${theme}`;
   } else {
-    diagEl.classList.add("hidden");
-    diagEl.innerHTML = "";
+    syncFrameState();
   }
-  document.getElementById("reader-sections").innerHTML = (note.sections || []).map(sec => `
-    <div class="space-y-3 pt-2">
-      <h3 class="font-headline-sm text-headline-sm text-on-surface">${sec.heading}</h3>
-      ${sec.diagram ? `<div class="rounded-lg bg-surface-container-lowest border border-outline-variant p-3 overflow-x-auto">${sec.diagram}</div>` : ""}
-      ${sec.body ? sec.body.split("\n\n").map(p => `<p class="text-body-lg text-on-surface-variant leading-relaxed m-0">${p}</p>`).join("") : ""}
-      ${sec.bullets ? `<ul class="list-disc pl-5 space-y-2 text-body-md text-on-surface-variant leading-relaxed">${sec.bullets.map(b => `<li>${b}</li>`).join("")}</ul>` : ""}
-      ${sec.code ? `<pre class="p-space-md rounded-lg bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-surface overflow-x-auto leading-relaxed">${sec.code.replace(/</g, "&lt;")}</pre>` : ""}
-    </div>
-  `).join("") + (note.experience ? `
-    <div class="p-space-md rounded-lg bg-secondary/10 border border-secondary/25 mt-2">
-      <div class="font-label-sm text-label-sm text-secondary uppercase mb-1">Sriniously's Real Talk &amp; Prod Experience</div>
-      <p class="text-on-surface text-body-md m-0">${note.experience}</p>
-    </div>
-  ` : "");
-  document.getElementById("reader-gotcha").textContent = note.gotcha;
+
+  const setBackendLang = (l) => {
+    try { localStorage.setItem("lesson_lang", l); } catch {}
+    paintLangBtns(l);
+    try { frame.contentWindow?.postMessage({ type: "setLang", lang: l }, "*"); } catch {}
+  };
+  document.getElementById("reader-lang-hi").onclick = () => setBackendLang("hi");
+  document.getElementById("reader-lang-en").onclick = () => setBackendLang("en");
+
+  if (!window._backendFrameListener) {
+    window._backendFrameListener = true;
+    window.addEventListener("message", e => {
+      const f = document.getElementById("backend-lesson-frame");
+      if (!f) return;
+      if (e.data?.type === "lessonHeight" && typeof e.data.height === "number") {
+        f.style.height = `${Math.max(500, e.data.height + 16)}px`;
+      }
+      if (e.data?.type === "scrollToOffset" && typeof e.data.y === "number") {
+        const top = f.getBoundingClientRect().top + window.scrollY + e.data.y - 88;
+        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      }
+    });
+  }
 
   const doneBtn = document.getElementById("reader-done-btn");
   doneBtn.className = isDone
-    ? "px-3 py-1.5 rounded-lg border border-secondary bg-secondary/15 text-secondary font-label-lg text-label-lg inline-flex items-center gap-1.5"
-    : "px-3 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg inline-flex items-center gap-1.5";
+    ? "px-3.5 py-1.5 font-label-md text-label-md btn-pop inline-flex items-center gap-1.5 transition-all duration-150"
+    : "px-3.5 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container-high text-on-surface font-label-md text-label-md inline-flex items-center gap-1.5 transition-all duration-150";
   document.getElementById("reader-done-lbl").textContent = isDone ? "Completed" : "Mark Chapter Read";
   doneBtn.onclick = () => toggleDone(ch.slug);
 
@@ -1594,10 +1797,13 @@ function renderBackendHandbook() {
   const nextBtn = document.getElementById("reader-next-btn");
   prevBtn.disabled = idx === 0;
   prevBtn.style.opacity = idx === 0 ? "0.4" : "1";
-  prevBtn.onclick = () => { if (idx > 0) { activeSectionId = BACKEND_CHAPTERS[idx - 1].id; saveState(); render(); } };
+  prevBtn.onclick = () => { if (idx > 0) { activeSectionId = BACKEND_CHAPTERS[idx - 1].id; saveState(); render(); document.getElementById("backend-reader-section")?.scrollIntoView({ behavior: "smooth", block: "start" }); } };
   nextBtn.disabled = idx === total - 1;
   nextBtn.style.opacity = idx === total - 1 ? "0.4" : "1";
-  nextBtn.onclick = () => { if (idx < total - 1) { activeSectionId = BACKEND_CHAPTERS[idx + 1].id; saveState(); render(); } };
+  nextBtn.className = idx === total - 1
+    ? "px-3.5 py-1.5 rounded-lg border border-outline-variant font-label-md text-label-md text-on-surface inline-flex items-center gap-1.5"
+    : "px-3.5 py-1.5 font-label-md text-label-md btn-pop inline-flex items-center gap-1.5 transition-all duration-150";
+  nextBtn.onclick = () => { if (idx < total - 1) { activeSectionId = BACKEND_CHAPTERS[idx + 1].id; saveState(); render(); document.getElementById("backend-reader-section")?.scrollIntoView({ behavior: "smooth", block: "start" }); } };
 
   renderActivity();
   renderLC();
@@ -1938,13 +2144,8 @@ window.toggleNote = function(slug) {
 // Sheet tabs
 document.querySelectorAll(".sheet-tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".sheet-tab-btn").forEach(b => {
-      b.classList.remove("bg-surface-container-high", "text-on-surface");
-      b.classList.add("text-on-surface-variant");
-    });
-    btn.classList.add("bg-surface-container-high", "text-on-surface");
-    btn.classList.remove("text-on-surface-variant");
     activeSheet = btn.dataset.sheet;
+    syncSheetTabButtons();
     activeSectionId = activeSheet === "backend"
       ? BACKEND_CHAPTERS[0].id
       : (getSectionsForSheet(activeSheet)[0]?.id || "all");
@@ -1962,10 +2163,10 @@ document.getElementById("search-input").addEventListener("input", e => {
 document.querySelectorAll(".filter-status-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".filter-status-btn").forEach(b => {
-      b.classList.remove("bg-surface-container-high", "text-on-surface");
+      b.classList.remove("is-active");
       b.classList.add("text-on-surface-variant");
     });
-    btn.classList.add("bg-surface-container-high", "text-on-surface");
+    btn.classList.add("is-active");
     btn.classList.remove("text-on-surface-variant");
     statusFilter = btn.dataset.status;
     render();
@@ -1975,10 +2176,10 @@ document.querySelectorAll(".filter-status-btn").forEach(btn => {
 document.querySelectorAll(".filter-diff-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".filter-diff-btn").forEach(b => {
-      b.classList.remove("bg-surface-container-high", "text-on-surface");
+      b.classList.remove("is-active");
       b.classList.add("text-on-surface-variant");
     });
-    btn.classList.add("bg-surface-container-high", "text-on-surface");
+    btn.classList.add("is-active");
     btn.classList.remove("text-on-surface-variant");
     diffFilter = btn.dataset.diff;
     render();
@@ -2026,6 +2227,10 @@ document.getElementById("theme-btn").addEventListener("click", () => {
   document.getElementById("theme-label").textContent = isDark ? "Dark" : "Light";
   document.getElementById("theme-icon").textContent = isDark ? "dark_mode" : "light_mode";
   saveState();
+  try {
+    const f = document.getElementById("backend-lesson-frame");
+    f?.contentWindow?.postMessage({ type: "setTheme", theme: state.theme }, "*");
+  } catch {}
 });
 
 // Export / Import
@@ -2046,6 +2251,9 @@ document.getElementById("import-file").addEventListener("change", e => {
       const parsed = JSON.parse(ev.target.result);
       if (parsed.done && parsed.rev) {
         state = parsed;
+        if (state.activeSheet) activeSheet = state.activeSheet;
+        if (state.activeSectionId) activeSectionId = state.activeSectionId;
+        syncSheetTabButtons();
         saveState();
         render();
       }

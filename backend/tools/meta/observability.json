@@ -1,0 +1,5 @@
+{"slug":"logging-monitoring-and-observability","file":"observability.html","summary":[
+["Monitoring sirf batata hai ki kuch toot gaya hai; observability (logs, metrics aur traces ke teen pillars) batata hai ki exactly kya aur kis layer mein toota.","Monitoring tells you something is broken; observability (logs, metrics and traces) tells you exactly what broke and where."],
+["Local dev mein DEBUG level aur readable console logs rakho; production mein INFO+ level aur structured JSON logs taaki Loki, ELK ya New Relic unhein parse kar sakein.","Use DEBUG level and readable console logs locally; use INFO+ and structured JSON logs in production so Loki, ELK or New Relic can parse them."],
+["OpenTelemetry (standard) ya Grafana/Prometheus/Loki/Jaeger aur New Relic/Datadog jaise tools se developer instrumentation aur DevOps collection milkar system ko debuggable banate hain.","Using OpenTelemetry, the Grafana/Prometheus/Loki/Jaeger stack or New Relic/Datadog, developer instrumentation and DevOps collection work together."]
+]}

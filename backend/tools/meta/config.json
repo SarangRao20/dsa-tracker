@@ -1,0 +1,5 @@
+{"slug":"production-grade-configuration-management","file":"config.html","summary":[
+["Config management sirf DB passwords ya API keys nahi hai; ismein log levels, timeouts, pool size, feature flags aur business rules sab aate hain.","Configuration management is not just DB passwords or API keys; it covers log levels, timeouts, pool sizes, feature flags and business rules."],
+["Configs env vars, YAML/TOML files, key-value stores (Consul/etcd) ya cloud secret managers (Vault, AWS Parameter Store) se hybrid priority mein load hoti hain.","Configs load from env vars, YAML/TOML files, key-value stores (Consul/etcd) or cloud secret managers (Vault, AWS Parameter Store) via a priority hierarchy."],
+["Sabse zaroori rule: app start hone se pehle har required config ko Zod ya go-playground/validator se validate karo, warna production mein achanak runtime failures aayenge.","The most critical rule: validate every required config at startup with Zod or go-playground/validator before serving traffic, or production will fail unpredictably at runtime."]
+]}

@@ -1,0 +1,4 @@
+{"slug":"the-twelve-factor-app","file":"twelve-factor.html","summary":[
+["Twelve-factor app aur platform ke beech contract hai jo erosion aur snowflake servers se bachata hai.","The twelve factors are a contract between app and platform that guards against erosion and snowflake servers."],
+["Ek codebase, pinned dependencies, config environment mein, services URL se attached, aur build, release, run alag.","One codebase, pinned dependencies, config in the environment, services attached by URL, and separate build, release and run."],
+["Processes stateless aur disposable ho, types ke hisaab se scale hon, environments milte-julte hon, aur logs stdout pe stream hon.","Processes are stateless and disposable and scale by type, environments stay alike, and logs stream to standard output."]]}

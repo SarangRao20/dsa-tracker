@@ -1,0 +1,17 @@
+b=(box(4,70,130,60,"Client")+box(240,70,150,60,"Server")+box(520,6,156,60,"Cache",("subset, tez","subset, fast"),c="acc")+box(520,134,156,60,"Primary data",("poora, dheema","full, slow"))
+ +arrow(136,100,236,100,"request")+arrow(392,84,516,40,"")+T(428,48,"1. check","m")+arrow(392,116,516,160,"")+T(428,164,("2. miss pe","2. on miss"),"m")+arrow(598,132,598,70)+T(588,105,("3. cache bharo","3. fill cache"),"m","end"))
+add("caching.html","what",svg(200,b),"Pehle cache dekho; miss pe asli source se laake cache mein daalo.","Check the cache first; on a miss fetch from the source and fill it.")
+b=(box(4,70,120,60,"User","India")+f'<rect x="200" y="24" width="220" height="152" rx="12" class="zone"/>'+T(310,44,("PoP (paas wala)","PoP (nearby)"),"m")
+ +box(224,58,172,46,"Edge server",c="acc")+box(224,116,172,46,"Edge server")+box(540,70,136,60,"Origin",("US, sab kuch","US, full origin"))
+ +arrow(126,92,220,82,"")+T(162,70,"request","m")+arrow(398,78,536,90,"")+T(468,70,("miss pe","on miss"),"m")+arrow(536,118,400,132,"")+T(470,146,"resource + TTL","m"))
+add("caching.html","cdn",svg(184,b),"Hit pe edge khud jawab deta hai; sirf miss origin tak jaata hai.","On a hit the edge answers; only a miss reaches the origin.")
+add("caching.html","dns",sequence(["Device","Resolver","Root","TLD .com","Authoritative"],[(0,1,"example.com?",""),("note",1,"cache miss","acc"),(1,2,("kahan?","where?"),""),(2,1,".com TLD",""),(1,3,("kahan?","where?"),""),(3,1,"auth server",""),(1,4,"IP?",""),(4,1,"IP address",""),(1,0,("IP (cache bhi)","IP (cached)"),"")]),"Resolver cache miss pe root se authoritative tak jaata hai.","On a miss the resolver walks from root to the authoritative server.")
+b=""
+for i,(n,s,c) in enumerate((("L1 cache",("sabse tez, sabse chhota","fastest, smallest"),"acc"),("L2 cache",("thoda bada","slightly larger"),"acc"),("L3 cache",("cores ke beech shared","shared across cores"),"acc"),("RAM",("Redis, Memcached yahan","Redis, Memcached here"),""),("Disk / network",("bada, dheema, permanent","large, slow, durable"),""))):
+    w=240+i*100; y=6+i*56; b+=box(340-w/2,y,w,48,n,s,c=c)
+add("caching.html","hardware",svg(284,b),"Neeche jaate hue capacity badhti hai aur speed ghatti hai.","Going down, capacity grows and speed falls.")
+add("caching.html","strategies",sequence(["App","Cache","Database"],[("note",0,"lazy: read","acc"),(0,1,"get key",""),(1,0,"miss",""),(0,2,"query",""),(2,0,"row",""),(0,1,"set key",""),("note",0,"write through: write","acc"),(0,2,"update row",""),(0,1,"update key","")]),"Lazy read pe cache bharta hai; write through write pe.","Lazy fills the cache on reads; write through on writes.")
+b=(box(4,40,110,60,"Client")+box(220,40,170,60,"Rate limiter","middleware",c="acc")+box(546,40,130,60,"Controller")+box(220,150,170,56,"Redis",("IP wise counter","per-IP counter"))
+ +arrow(116,70,216,70,"request")+arrow(392,70,542,70,("count 50 tak","count <= 50"))+arrow(286,102,286,146)+arrow(326,146,326,102)+T(338,128,"INCR","m","start")
+ +arrow(218,94,70,150,"","bad")+T(76,172,"429 Too Many","m bad"))
+add("caching.html","usecases",svg(214,b),"Counter limit paar kare to request yahin ruk jaati hai.","Past the limit the request stops here.")

@@ -1,0 +1,5 @@
+{"slug":"validations-and-transformations","file":"validation.html","summary":[
+["Client se aane wala har data (body, query, path, headers) business logic se pehle validate karo, warna galat input 500 ya kharab data banta hai.","Validate all client data (body, query, path, headers) before business logic, or bad input turns into 500s or bad data."],
+["Teen aam checks: syntactic (structure), semantic (matlab banta hai ya nahi) aur type. Transformation data ko casting, lowercase jaise operations se sahi shakal deta hai.","Three common checks: syntactic (structure), semantic (does it make sense) and type. Transformation reshapes data, for example by casting or lowercasing."],
+["Frontend validation user experience ke liye hai; security aur data integrity ke liye backend validation compulsory hai.","Frontend validation serves user experience; backend validation is mandatory for security and data integrity."]
+]}

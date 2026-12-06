@@ -1,0 +1,5 @@
+{"slug":"full-text-search-using-elasticsearch","file":"elasticsearch.html","summary":[
+["Relational DB mein ILIKE '%term%' har row scan karta hai (millions rows pe seconds lagte hain) aur results ko relevance ke hisaab se rank nahi karta.","SQL ILIKE '%term%' scans every row (taking seconds on millions of rows) and has no notion of relevance ranking."],
+["Elasticsearch (Apache Lucene pe based) inverted index banata hai—word se documents map karke—aur BM25 scoring + field boosting se sabse relevant results milliseconds mein deta hai.","Elasticsearch (built on Apache Lucene) uses an inverted index—mapping words to documents—and BM25 scoring with field boosting to return ranked results in milliseconds."],
+["Database aur SQL indexes master karna 99% zaroori hai; search ke liye Postgres full-text search ya Elasticsearch (ELK stack) docs dekh kar use kar sakte ho.","Mastering relational databases and indexes matters for 99% of backend work; for full-text search, use Postgres full-text search or Elasticsearch from the docs."]
+]}

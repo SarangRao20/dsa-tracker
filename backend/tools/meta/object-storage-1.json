@@ -1,0 +1,4 @@
+{"slug":"object-storage-s3-internals","file":"object-storage-1.html","summary":[
+["Server ki local disk pe files rakhna ephemeral containers, horizontal scaling, fixed size aur durability pe tootta hai.","Files on a server's local disk break on ephemeral containers, horizontal scaling, fixed size and durability."],
+["Object storage mutability chhod ke scale deta hai: flat keys, immutable objects, metadata aur data planes, erasure coding aur conditional writes.","Object storage trades mutability for scale: flat keys, immutable objects, separate metadata and data planes, erasure coding and conditional writes."],
+["Production upload: pre-signed POST policy se browser seedha bucket mein, pehle pending row, baad mein HeadObject verify aur cleanup.","Production uploads: the browser writes to the bucket via a pre-signed POST policy, with a pending row first, HeadObject verification after, and cleanup."]]}

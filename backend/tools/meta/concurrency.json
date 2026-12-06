@@ -1,0 +1,4 @@
+{"slug":"concurrency-and-parallelism-io-vs-cpu","file":"concurrency.html","summary":[
+["Concurrency ek saath kai kaam sambhalna hai (ek core bhi kaafi); parallelism ek hi moment pe kai kaam chalana hai (kam se kam do cores).","Concurrency is dealing with many things at once (one core suffices); parallelism is running them at the same instant (at least two cores)."],
+["Backends mostly IO bound hain, isliye concurrency zaroori hai; bhaari CPU kaam ke liye parallelism chahiye.","Backends are mostly IO bound, so concurrency is essential; heavy CPU work needs parallelism."],
+["OS threads, event loop aur goroutines teen models hain, aur shared state se race conditions kisi mein bhi aa sakti hain, async/await mein bhi.","OS threads, event loops and goroutines are three models, and shared state can cause race conditions in any of them, async/await included."]]}

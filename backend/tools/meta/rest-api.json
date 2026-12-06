@@ -1,0 +1,5 @@
+{"slug":"complete-rest-api-design","file":"rest-api.html","summary":[
+["Code se pehle interface design karo: wireframes se nouns (resources), phir routes plural, lowercase aur hyphen wale.","Design the interface before coding: find resources (nouns) from wireframes, then use plural, lowercase, hyphenated routes."],
+["GET, PATCH/PUT, DELETE ka effect repeat karne pe same (idempotent maane gaye), POST non idempotent hai aur custom actions ke liye bhi; status code kaam ke hisaab se (200, 201, 204, 404).","GET, PATCH/PUT and DELETE are treated as idempotent, POST is not and also covers custom actions; choose status codes by what happened (200, 201, 204, 404)."],
+["List APIs mein pagination, sorting, filtering aur sane defaults do; khaali list 200 hai; naming aur style har jagah consistent rakho aur docs do.","Give list APIs pagination, sorting, filtering and sane defaults; an empty list is a 200; keep naming and style consistent and document it."]
+]}

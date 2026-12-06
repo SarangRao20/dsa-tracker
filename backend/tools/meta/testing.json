@@ -1,0 +1,4 @@
+{"slug":"testing-for-backend-engineers","file":"testing.html","summary":[
+["Test ko size se socho: woh process, machine ya internet mein se kya chhoo sakta hai; wahi uski speed aur determinism tay karta hai.","Think of tests by size: whether they touch only the process, the machine or the internet decides speed and determinism."],
+["State verify karo, jo tera nahi use mock mat karo, dependencies inject karo, aur database ke liye asli Postgres use karo.","Verify state, do not mock what you do not own, inject dependencies and test the database layer on a real Postgres."],
+["Coverage sirf batata hai kya chala; mutation testing batata hai tests sach mein pakadte hain ya nahi. Flaky tests ko quarantine karo.","Coverage only shows what ran; mutation testing shows whether tests catch damage. Quarantine flaky tests."]]}

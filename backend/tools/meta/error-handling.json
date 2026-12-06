@@ -1,0 +1,5 @@
+{"slug":"error-handling-fault-tolerant-systems","file":"error-handling.html","summary":[
+["Errors ko paanch hisson mein samjho: logic, database, external service, validation aur config. Sabse kharab logic aur runtime config errors hain jo chup-chaap nuksaan karte hain.","Expect five error classes: logic, database, external services, validation and configuration. Logic bugs and missing runtime config do the quietest damage."],
+["Proactive detection: startup pe required env vars validate karo (boot pe fail ho, runtime pe 500 nahi), deep health checks chalao aur business metrics monitor karo.","Detect proactively: validate required config at startup (fail at boot, not with runtime 500s), run deep health checks and monitor business metrics."],
+["Har layer se errors ek global error middleware tak bubble karo jo unhein safe HTTP status codes mein badle, aur kabhi internal DB details, login hints ya PII logs leak mat karo.","Bubble errors up to one global error middleware that maps them to safe HTTP status codes without leaking DB internals, login enumeration hints or PII in logs."]
+]}

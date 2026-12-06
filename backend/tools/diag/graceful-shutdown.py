@@ -1,0 +1,11 @@
+add("graceful-shutdown.html","lifecycle",chain([("Start",("janm","born")),("Running","requests serve"),("Signal",("rukne ko kaha","told to stop")),("Exit",("process khatam","process exits"))]),"Process ki life cycle; graceful shutdown aakhri hisse mein hota hai.","The life cycle of a process; graceful shutdown lives in its final part.")
+b=(box(4,10,200,52,"SIGTERM","deploy tools, K8s")+box(4,78,200,52,"SIGINT","Ctrl+C")+box(274,44,180,52,"Signal handler",c="acc")+box(510,44,166,52,"Graceful","shutdown")
+ +arrow(206,36,270,60)+arrow(206,104,270,80)+arrow(456,70,506,70)
+ +box(4,160,200,52,"SIGKILL",("catch nahi hota","cannot be caught"),c="bad")+box(510,160,166,52,"Process dead","no cleanup",c="bad")+arrow(208,186,506,186,("handler ko bypass","bypasses handler"),"bad"))
+add("graceful-shutdown.html","signals",svg(220,b),"Polite signals handler tak pahunchte hain; SIGKILL seedha khatam karta hai.","Polite signals reach your handler; SIGKILL ends the process directly.")
+add("graceful-shutdown.html","draining",sequence(["Client","Old server","Deployer"],[(2,1,"SIGTERM",""),("note",1,("naye connections band","stop new connections"),"acc"),(0,1,("naya request","new request"),""),(1,0,("refused, naye server pe jao","refused, route to new server"),""),(1,0,("in-flight request ka response","in-flight response"),""),("note",1,("cleanup, phir exit","cleanup, then exit"),"acc")]),"Draining: naya andar nahi, purana poora.","Draining: nothing new gets in, existing work completes.")
+b=T(150,18,("Lete waqt (1, 2, 3)","Acquire (1, 2, 3)"),"b")+T(530,18,("Chhodte waqt (3, 2, 1)","Release (3, 2, 1)"),"b")
+for i,n in enumerate(("Database","Job workers","HTTP server")):
+    y=32+i*70; b+=box(60,y,180,46,n)+box(440,y,180,46,("HTTP server","Job workers","Database")[i],c="acc")
+    if i<2: b+=arrow(150,y+48,150,y+68)+arrow(530,y+48,530,y+68)
+add("graceful-shutdown.html","cleanup",svg(226,b),"Resources ulte order mein chhodo.","Release resources in reverse order.")

@@ -1,0 +1,16 @@
+b=(box(4,70,150,60,("Tera app","Your app"),"12 factors",c="acc")+box(270,70,140,60,"Contract",("dono ke beech","between both"))+box(526,70,150,60,"Platform",("koi bhi","any host"))
+ +arrow(156,100,266,100)+arrow(524,100,414,100)+T(340,30,("run, scale, update bina surprise","run, scale, update without surprises"),"b")+T(340,164,"Heroku, Docker, Kubernetes, Render...","m"))
+add("twelve-factor.html","what",svg(176,b),"Twelve-factor app aur platform ke beech ek contract hai.","The twelve factors are a contract between app and platform.")
+b=box(250,6,180,50,("Ek codebase","One codebase"),"commit 100",c="acc")
+for i,(n,c) in enumerate((("Production","commit 97"),("Staging","commit 99"),("Laptop","100 + 2"))):
+    x=20+i*230; b+=box(x,110,180,66,n,c,("apna config","own config"))+arrow(340,58,x+90,106)
+add("twelve-factor.html","f1",svg(182,b),"Codebase ek, deploys kai; fark commit aur config ka.","One codebase, many deploys; they differ in commit and config.")
+add("twelve-factor.html","f5",chain([("Build","code + deps"),("Release","build + config"),("Run","processes")],h=70),"Config build mein nahi, release stage pe judta hai.","Config joins at release, never in the build.")
+b=(box(4,70,130,60,"Load balancer")+box(240,6,150,50,"web 1","stateless")+box(240,76,150,50,"web 2","stateless")+box(240,146,150,50,"web 3","stateless")
+ +box(520,76,156,50,"Redis / Postgres","sessions",c="acc"))
+for y in (31,101,171): b+=arrow(136,100,236,y)+arrow(392,y,516,101)
+add("twelve-factor.html","f6",svg(202,b),"State backing service mein ho toh koi bhi process koi bhi request le sakta hai.","With state in a backing service, any process can serve any request.")
+b=T(170,18,"Lunch: web 10, worker 2","b")+T(510,18,("Raat: web 5, worker 20","Night: web 5, worker 20"),"b")
+b+=box(20,32,140,60,"web x10","5 GB",c="acc")+box(180,32,140,60,"worker x2","1 GB")+box(360,32,140,60,"web x5","2.5 GB")+box(520,32,140,60,"worker x20","10 GB",c="acc")
+b+=f'<path d="M340 10L340 100" class="life"/>'
+add("twelve-factor.html","f8",svg(104,b),"Process types alag-alag scale hote hain (lagbhag 500 MB har process).","Process types scale independently (about 500 MB each).")

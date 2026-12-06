@@ -2025,13 +2025,13 @@ function render() {
       const pillsEl = document.getElementById("template-complexity-pills");
       if (pillsEl) {
         pillsEl.innerHTML = (s.time || s.space)
-          ? `${s.time ? `<span class="px-2 py-0.5 rounded font-label-sm text-[11px] bg-secondary/15 text-secondary border border-secondary/30">Time ${s.time}</span>` : ""}${s.space ? `<span class="px-2 py-0.5 rounded font-label-sm text-[11px] bg-surface-container-high text-on-surface-variant border border-outline-variant">Space ${s.space}</span>` : ""}`
+          ? `${s.time ? `<span class="px-2 py-0.5 rounded font-label-sm text-[11px] bg-secondary/10 text-secondary border border-secondary/20">Time ${s.time}</span>` : ""}${s.space ? `<span class="px-2 py-0.5 rounded font-label-sm text-[11px] bg-surface-container-high text-on-surface-variant border border-outline-variant">Space ${s.space}</span>` : ""}`
           : "";
       }
       document.getElementById("phase-algos-list").innerHTML = s.algos.map((a, i) => `
-        <li class="flex items-start gap-2.5 p-2.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest/60">
-          <span class="px-1.5 py-0.5 rounded font-label-sm text-[11px] bg-secondary/15 text-secondary border border-secondary/25 shrink-0 mt-0.5">0${i + 1}</span>
-          <span class="leading-relaxed"><strong class="text-on-surface font-semibold">${a[0]}:</strong> ${a[1]}</span>
+        <li class="flex items-start gap-2.5 p-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest">
+          <span class="px-1.5 py-0.5 rounded font-label-sm text-[11px] bg-secondary/10 text-secondary border border-secondary/20 shrink-0 mt-0.5">0${i + 1}</span>
+          <span class="leading-relaxed text-on-surface-variant"><strong class="text-on-surface font-semibold">${a[0]}:</strong> ${a[1]}</span>
         </li>
       `).join("");
       document.getElementById("template-filename").textContent = s.file;

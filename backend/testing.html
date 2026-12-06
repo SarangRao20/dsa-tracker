@@ -279,4 +279,12 @@ expect(paginate([1,2,3,4,5], 1, 2)).toEqual([2,3])</code></pre>
 <details><summary><span class="hi">100% line coverage ke bawajood suite kamzor kaise ho sakta hai?</span><span class="en">How can a suite with 100% line coverage be weak?</span></summary><span class="hi">Coverage sirf execution record karta hai. Assertions kamzor hon toh mutation testing mein mutants survive karte hain; branch coverage bhi kam ho sakta hai.</span><span class="en">Coverage records only execution. With weak assertions, mutants survive, and branch coverage may also be low.</span></details>
 <details><summary><span class="hi">Quarantine retry se behtar kyun?</span><span class="en">Why is quarantine better than a retry?</span></summary><span class="hi">Retry problem chhupata hai aur "dobara chalao" ki aadat pakki karta hai; quarantine owner, date aur reason ke saath use dikhta rakhta hai bina merge block kiye.</span><span class="en">A retry hides the problem and reinforces the "run it again" habit; quarantine keeps it visible, with owner, date and reason, without blocking merges.</span></details>
 
+
+<h2 id="reading"><span class="hi">Sources aur aage padhne ke liye</span><span class="en">Sources &amp; Further Reading</span></h2>
+<div class="sources"><ul>
+<li><a href="https://martinfowler.com/articles/practical-test-pyramid.html" target="_blank" rel="noopener noreferrer">Martin Fowler — The Practical Test Pyramid</a> — <span class="hi">Unit, integration aur end-to-end tests ka sahi balance kaise rakhein.</span><span class="en">How to balance unit, integration, and end-to-end tests in a codebase.</span></li>
+<li><a href="https://testcontainers.com/guides/introducing-testcontainers/" target="_blank" rel="noopener noreferrer">Testcontainers — Integration Testing</a> — <span class="hi">Mocks ke bajaye real Postgres/Redis containers ke saath integration testing.</span><span class="en">Running integration tests against real Postgres/Redis containers instead of mocks.</span></li>
+<li><a href="https://k6.io/docs/" target="_blank" rel="noopener noreferrer">Grafana k6 — Load Testing Docs</a> — <span class="hi">Production traffic simulate karke latency aur breaking points measure karna.</span><span class="en">Simulating traffic to measure latency, throughput, and breaking points.</span></li>
+</ul></div>
+
 </main></div><script src="chapters.js"></script><script src="summaries.js"></script><script src="lesson.js"></script></body></html>

@@ -61,4 +61,12 @@
 <details><summary><span class="hi">Least privilege access control config management mein kaise lagta hai?</span><span class="en">How does the principle of least privilege apply to config management?</span></summary><span class="hi">Har role ko sirf uske kaam ki configs do—frontend ko API URLs, backend ko DB/Redis/search keys, aur cloud infra/EC2 credentials sirf DevOps ko.</span><span class="en">Grant each role only the configs it needs—API URLs to frontend, DB/Redis/search to backend, and cloud infrastructure credentials strictly to DevOps.</span></details>
 <details><summary><span class="hi">Startup config validation runtime check se behtar kyun hai?</span><span class="en">Why is validating config at startup better than checking it lazily at runtime?</span></summary><span class="hi">Startup validation app ko boot par hi fail kar deti hai agar koi required key missing ho, jisse deployment ruk jaata hai aur purana version chalta rehta hai—users ko 500 errors nahi milte.</span><span class="en">Startup validation fails fast at boot if any required key is missing, halting the bad rollout before it serves traffic and preventing runtime 500s for users.</span></details>
 
+
+<h2 id="reading"><span class="hi">Sources aur aage padhne ke liye</span><span class="en">Sources &amp; Further Reading</span></h2>
+<div class="sources"><ul>
+<li><a href="https://12factor.net/config" target="_blank" rel="noopener noreferrer">The Twelve-Factor App — Config</a> — <span class="hi">Config ko code se alag rakhne aur environment variables use karne ka rule.</span><span class="en">Why configuration belongs in the environment, strictly separate from code.</span></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP — Secrets Management Cheat Sheet</a> — <span class="hi">API keys, DB credentials aur secrets ko safely store aur rotate karna.</span><span class="en">Best practices for storing, injecting, and rotating sensitive secrets.</span></li>
+<li><a href="https://developer.hashicorp.com/vault/docs/what-is-vault" target="_blank" rel="noopener noreferrer">HashiCorp Vault — What is Vault?</a> — <span class="hi">Dynamic secrets aur centralized secret management ka production model.</span><span class="en">Production model for centralized secret management and dynamic credentials.</span></li>
+</ul></div>
+
 </main></div><script src="chapters.js"></script><script src="summaries.js"></script><script src="lesson.js"></script></body></html>

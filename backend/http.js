@@ -19,7 +19,7 @@ const HDR = {
 pick("data-h", k => $("#hdr").innerHTML = `<table>${HDR[k].map(h => `<tr><td><code>${h[0]}</code></td><td>${both(h[1], h[2])}</td></tr>`).join("")}</table>`);
 
 // Message sequence helper
-const msg = (cls, text, hi, en) => `<div class="msg ${cls}">${esc(text)}</div><div class="say">${both(hi, en)}</div>`;
+const msg = (cls, text, hi, en) => `<div class="msg ${cls} msg-in">${esc(text)}</div><div class="say msg-in" style="animation-delay:35ms">${both(hi, en)}</div>`;
 
 let timers = [];
 function cors() {

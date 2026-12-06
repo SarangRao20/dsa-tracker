@@ -49,4 +49,13 @@
 <details><summary><span class="hi">Protobuf kab, JSON kab?</span><span class="en">When Protobuf, when JSON?</span></summary><span class="hi">Public/web API aur debugging: JSON. High-throughput internal services: Protobuf soch sakte ho.</span><span class="en">JSON for public and web APIs and easy debugging; consider Protobuf for high-throughput internal services.</span></details>
 <script>addEventListener("load",()=>{const f=()=>{try{const v=JSON.parse($("#js").value);$("#jo").textContent="✓ valid → "+(Array.isArray(v)?"array":v===null?"null":typeof v)}catch(e){$("#jo").textContent="✖ "+e.message}};$("#js").oninput=f;f()})</script>
 
+
+<h2 id="reading"><span class="hi">Sources aur aage padhne ke liye</span><span class="en">Sources &amp; Further Reading</span></h2>
+<div class="sources"><ul>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON" target="_blank" rel="noopener noreferrer">MDN — JSON Reference</a> — <span class="hi">JSON parsing, serialization, aur data type edge cases.</span><span class="en">Reference for JSON parsing, serialization, and data type edge cases.</span></li>
+<li><a href="https://protobuf.dev/overview/" target="_blank" rel="noopener noreferrer">Protocol Buffers (Protobuf) — Overview</a> — <span class="hi">Binary serialization JSON se tez aur compact kyun aur kab hota hai.</span><span class="en">Why and when binary serialization is faster and smaller than JSON.</span></li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc8259" target="_blank" rel="noopener noreferrer">RFC 8259 — The JSON Data Interchange Format</a> — <span class="hi">JSON grammar, UTF-8 encoding aur interoperability rules ka official spec.</span><span class="en">Official specification for JSON grammar, encoding, and interoperability.</span></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP — Deserialization Cheat Sheet</a> — <span class="hi">Untrusted input deserialize karne ke security risks aur bachav.</span><span class="en">Security risks of deserializing untrusted input and how to prevent them.</span></li>
+</ul></div>
+
 </main></div><script src="chapters.js"></script><script src="summaries.js"></script><script src="lesson.js"></script></body></html>

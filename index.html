@@ -375,17 +375,23 @@
     .filter-pill {
       border: 1.5px solid transparent;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::view-transition-old(root), ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
   </style>
 </head>
 <body class="bg-background text-on-background font-body-md text-body-md antialiased">
 
   <!-- Mobile Top Bar -->
-  <header class="md:hidden flex items-center justify-between px-space-md py-space-sm topbar-paper sticky top-0 z-30">
+  <header class="md:hidden h-12 flex items-center justify-between px-space-md topbar-paper sticky top-0 z-30">
     <div class="flex items-center gap-2.5">
       <svg class="w-6 h-6 shrink-0" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10.6V15.4M8.2 19.4V15.4H23.8V18.6" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="9" y="2.4" width="14" height="8.6" rx="2.6" fill="var(--green)" stroke="var(--ink)" stroke-width="2"/><rect x="2" y="19.4" width="12.4" height="9" rx="2.6" fill="var(--orange)" stroke="var(--ink)" stroke-width="2"/><rect x="17.6" y="19.4" width="12.4" height="9" rx="2.6" fill="var(--violet)" stroke="var(--ink)" stroke-width="2"/></svg>
       <span class="font-label-md text-[15px] font-bold tracking-tight text-on-surface"><span class="brand-hl">First Principles</span></span>
     </div>
-    <button aria-label="Toggle navigation" class="p-1.5 rounded-lg border border-outline-variant text-on-surface-variant hover:text-on-surface transition-colors duration-150" id="mobile-menu-btn" type="button">
+    <button aria-label="Toggle navigation" class="inline-flex items-center justify-center p-1.5 rounded-lg border border-outline-variant text-on-surface-variant hover:text-on-surface transition-colors duration-150" id="mobile-menu-btn" type="button">
       <span class="material-symbols-outlined">menu</span>
     </button>
   </header>
@@ -457,71 +463,48 @@
 
   <!-- Main Content Area -->
   <main class="md:pl-64 min-h-screen bg-background">
-    <!-- Top Sheet Tabs + Toolbar -->
-    <div class="sticky top-0 z-20 topbar-paper px-space-md md:px-space-lg py-2.5 space-y-space-sm">
-      <!-- Sheet Switcher Tabs -->
-      <div class="flex flex-wrap items-center justify-between gap-space-sm">
-        <div class="inline-flex flex-wrap items-center gap-1.5" id="sheet-tabs">
-          <button class="sheet-tab-btn is-active px-3 py-1.5 text-label-lg font-label-lg transition-all duration-150" data-sheet="hybrid" type="button">Hybrid 181</button>
-          <button class="sheet-tab-btn px-3 py-1.5 text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-sheet="neetcode" type="button">NeetCode 150</button>
-          <button class="sheet-tab-btn px-3 py-1.5 text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-sheet="a2z" type="button">Striver A2Z</button>
-          <button class="sheet-tab-btn px-3 py-1.5 text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150 inline-flex items-center gap-1" data-sheet="algo" type="button">
+    <!-- Top Sheet Navigation Bar -->
+    <div class="sticky top-[48px] md:top-0 z-20 topbar-paper px-space-md md:px-space-lg py-2">
+      <div class="flex items-center justify-between gap-space-md">
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0" id="sheet-tabs">
+          <button class="sheet-tab-btn is-active shrink-0 px-2.5 py-1 text-[12px] font-label-lg transition-all duration-150" data-sheet="hybrid" type="button">Hybrid 181</button>
+          <button class="sheet-tab-btn shrink-0 px-2.5 py-1 text-[12px] font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-sheet="neetcode" type="button">NeetCode 150</button>
+          <button class="sheet-tab-btn shrink-0 px-2.5 py-1 text-[12px] font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-sheet="a2z" type="button">Striver A2Z</button>
+          <button class="sheet-tab-btn shrink-0 px-2.5 py-1 text-[12px] font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150 inline-flex items-center gap-1" data-sheet="algo" type="button">
             <span class="material-symbols-outlined" style="font-size:14px;">category</span>
             <span>By Algorithm</span>
           </button>
-          <button class="sheet-tab-btn px-3 py-1.5 text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150 inline-flex items-center gap-1" data-sheet="sd" type="button">
+          <button class="sheet-tab-btn shrink-0 px-2.5 py-1 text-[12px] font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150 inline-flex items-center gap-1" data-sheet="sd" type="button">
             <span class="material-symbols-outlined" style="font-size:14px;">architecture</span>
             <span>System Design</span>
           </button>
-          <button class="sheet-tab-btn px-3 py-1.5 text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150 inline-flex items-center gap-1" data-sheet="backend" type="button">
+          <button class="sheet-tab-btn shrink-0 px-2.5 py-1 text-[12px] font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150 inline-flex items-center gap-1" data-sheet="backend" type="button">
             <span class="material-symbols-outlined" style="font-size:14px;">menu_book</span>
             <span>Backend Handbook</span>
           </button>
         </div>
 
         <!-- Inline JetBrains Mono Counters + Collapse Stats Toggle -->
-        <div class="flex flex-wrap items-center gap-space-md font-label-sm text-label-sm">
-          <div class="flex flex-wrap items-center gap-space-md" id="dsa-counters-row">
+        <div class="flex items-center gap-3 shrink-0 font-label-sm text-label-sm">
+          <div class="hidden xl:flex items-center gap-3" id="dsa-counters-row">
             <span class="flex items-center gap-1.5 text-on-surface-variant">
               <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-              Easy <span class="text-on-surface" id="easy-counter">0/0</span>
+              E <span class="text-on-surface" id="easy-counter">0/0</span>
             </span>
             <span class="flex items-center gap-1.5 text-on-surface-variant">
               <span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-              Medium <span class="text-on-surface" id="med-counter">0/0</span>
+              M <span class="text-on-surface" id="med-counter">0/0</span>
             </span>
             <span class="flex items-center gap-1.5 text-on-surface-variant">
               <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
-              Hard <span class="text-on-surface" id="hard-counter">0/0</span>
+              H <span class="text-on-surface" id="hard-counter">0/0</span>
             </span>
             <span class="flex items-center gap-1.5 text-on-surface-variant">
               <span class="material-symbols-outlined text-tertiary-fixed-dim icon-filled" style="font-size: 13px;">bookmark</span>
-              Rev <span class="text-on-surface" id="rev-counter">0</span>
+              <span class="text-on-surface" id="rev-counter">0</span>
             </span>
           </div>
-          <button id="toggle-stats-btn" class="px-2 py-0.5 rounded border border-outline-variant hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors duration-150" type="button">Hide Stats</button>
-        </div>
-      </div>
-
-      <!-- Search + Filters -->
-      <div class="flex flex-wrap items-center gap-space-sm" id="dsa-filter-row">
-        <div class="relative flex-1 min-w-[220px] sm:w-72 sm:flex-none">
-          <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
-          <input class="w-full pl-8 pr-3 py-1.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-outline transition-colors duration-150" id="search-input" placeholder="Search problems, algorithms, patterns..." type="text" />
-        </div>
-
-        <div class="inline-flex items-center gap-0.5 p-0.5 bg-surface-container-low border border-outline-variant rounded-lg" id="status-filter">
-          <button class="filter-status-btn filter-pill is-active px-2.5 py-1 rounded-md text-label-lg font-label-lg transition-all duration-150" data-status="all" type="button">All</button>
-          <button class="filter-status-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-status="todo" type="button">Todo</button>
-          <button class="filter-status-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-status="done" type="button">Done</button>
-          <button class="filter-status-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-status="rev" type="button">Revision</button>
-        </div>
-
-        <div class="inline-flex items-center gap-0.5 p-0.5 bg-surface-container-low border border-outline-variant rounded-lg" id="difficulty-filter">
-          <button class="filter-diff-btn filter-pill is-active px-2.5 py-1 rounded-md text-label-lg font-label-lg transition-all duration-150" data-diff="all" type="button">All</button>
-          <button class="filter-diff-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-diff="Easy" type="button">Easy</button>
-          <button class="filter-diff-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-diff="Medium" type="button">Medium</button>
-          <button class="filter-diff-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-diff="Hard" type="button">Hard</button>
+          <button id="toggle-stats-btn" class="px-2 py-1 rounded border border-outline-variant hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors duration-150" type="button">Hide Stats</button>
         </div>
       </div>
     </div>
@@ -648,6 +631,30 @@
           </button>
         </div>
       </section>
+
+      <!-- Search + Filters (positioned directly above problem table) -->
+      <div class="flex flex-wrap items-center justify-between gap-space-sm" id="dsa-filter-row">
+        <div class="relative flex-1 min-w-[220px] max-w-md">
+          <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+          <input class="w-full pl-8 pr-3 py-1.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-outline transition-colors duration-150" id="search-input" placeholder="Search problems, algorithms, patterns..." type="text" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-space-sm">
+          <div class="inline-flex items-center gap-0.5 p-0.5 bg-surface-container-low border border-outline-variant rounded-lg" id="status-filter">
+            <button class="filter-status-btn filter-pill is-active px-2.5 py-1 rounded-md text-label-lg font-label-lg transition-all duration-150" data-status="all" type="button">All</button>
+            <button class="filter-status-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-status="todo" type="button">Todo</button>
+            <button class="filter-status-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-status="done" type="button">Done</button>
+            <button class="filter-status-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-status="rev" type="button">Revision</button>
+          </div>
+
+          <div class="inline-flex items-center gap-0.5 p-0.5 bg-surface-container-low border border-outline-variant rounded-lg" id="difficulty-filter">
+            <button class="filter-diff-btn filter-pill is-active px-2.5 py-1 rounded-md text-label-lg font-label-lg transition-all duration-150" data-diff="all" type="button">All</button>
+            <button class="filter-diff-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-diff="Easy" type="button">Easy</button>
+            <button class="filter-diff-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-diff="Medium" type="button">Medium</button>
+            <button class="filter-diff-btn filter-pill px-2.5 py-1 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" data-diff="Hard" type="button">Hard</button>
+          </div>
+        </div>
+      </div>
 
       <!-- Problem List Table -->
       <section class="paper-card overflow-hidden" id="problem-table-section">
@@ -1571,13 +1578,17 @@ function render() {
   const phaseHdrEl = document.getElementById("phase-header-section");
   const filterRowEl = document.getElementById("dsa-filter-row");
   const countersEl = document.getElementById("dsa-counters-row");
+  const statsStripEl = document.getElementById("stats-strip-section");
+  const toggleStatsBtn = document.getElementById("toggle-stats-btn");
 
   if (activeSheet === "backend") {
     readerEl.classList.remove("hidden");
     tableEl.classList.add("hidden");
     if (phaseHdrEl) phaseHdrEl.classList.add("hidden");
     if (filterRowEl) filterRowEl.classList.add("hidden");
-    if (countersEl) countersEl.classList.add("hidden");
+    if (countersEl) countersEl.style.display = "none";
+    if (statsStripEl) statsStripEl.classList.add("hidden");
+    if (toggleStatsBtn) toggleStatsBtn.classList.add("hidden");
     renderBackendHandbook();
     return;
   }
@@ -1585,7 +1596,9 @@ function render() {
   tableEl.classList.remove("hidden");
   if (phaseHdrEl) phaseHdrEl.classList.remove("hidden");
   if (filterRowEl) filterRowEl.classList.remove("hidden");
-  if (countersEl) countersEl.classList.remove("hidden");
+  if (countersEl) countersEl.style.display = "";
+  if (toggleStatsBtn) toggleStatsBtn.classList.remove("hidden");
+  applyStatsVisibility();
 
   const sections = getSectionsForSheet(activeSheet);
   if (activeSectionId !== "all" && !sections.some(s => s.id === activeSectionId)) {
@@ -1875,13 +1888,30 @@ function renderBackendHandbook() {
   document.getElementById("reader-lang-hi").onclick = () => setBackendLang("hi");
   document.getElementById("reader-lang-en").onclick = () => setBackendLang("en");
 
+  const postBackendViewport = () => {
+    const f = document.getElementById("backend-lesson-frame");
+    if (!f || activeSheet !== "backend") return;
+    const r = f.getBoundingClientRect();
+    try {
+      f.contentWindow?.postMessage({ type: "viewport", top: r.top, vh: window.innerHeight }, "*");
+    } catch {}
+  };
+
   if (!window._backendFrameListener) {
     window._backendFrameListener = true;
+    let vpRaf = 0;
+    const scheduleVp = () => {
+      if (vpRaf || activeSheet !== "backend") return;
+      vpRaf = requestAnimationFrame(() => { vpRaf = 0; postBackendViewport(); });
+    };
+    window.addEventListener("scroll", scheduleVp, { passive: true });
+    window.addEventListener("resize", scheduleVp, { passive: true });
     window.addEventListener("message", e => {
       const f = document.getElementById("backend-lesson-frame");
       if (!f) return;
       if (e.data?.type === "lessonHeight" && typeof e.data.height === "number") {
         f.style.height = `${Math.max(500, e.data.height + 16)}px`;
+        postBackendViewport();
       }
       if (e.data?.type === "scrollToOffset" && typeof e.data.y === "number") {
         const top = f.getBoundingClientRect().top + window.scrollY + e.data.y - 88;
@@ -2325,16 +2355,29 @@ modal.addEventListener("click", e => {
 });
 
 // Theme Toggle
-document.getElementById("theme-btn").addEventListener("click", () => {
-  const isDark = document.documentElement.classList.toggle("dark");
-  state.theme = isDark ? "dark" : "light";
-  document.getElementById("theme-label").textContent = isDark ? "Dark" : "Light";
-  document.getElementById("theme-icon").textContent = isDark ? "dark_mode" : "light_mode";
-  saveState();
-  try {
-    const f = document.getElementById("backend-lesson-frame");
-    f?.contentWindow?.postMessage({ type: "setTheme", theme: state.theme }, "*");
-  } catch {}
+document.getElementById("theme-btn").addEventListener("click", e => {
+  const apply = () => {
+    const isDark = document.documentElement.classList.toggle("dark");
+    state.theme = isDark ? "dark" : "light";
+    document.getElementById("theme-label").textContent = isDark ? "Dark" : "Light";
+    document.getElementById("theme-icon").textContent = isDark ? "dark_mode" : "light_mode";
+    saveState();
+    try {
+      const f = document.getElementById("backend-lesson-frame");
+      f?.contentWindow?.postMessage({ type: "setTheme", theme: state.theme }, "*");
+    } catch {}
+  };
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  if (!document.startViewTransition || reduce) return apply();
+  const r = e.currentTarget.getBoundingClientRect();
+  const x = e.clientX || r.left + r.width / 2;
+  const y = e.clientY || r.top + r.height / 2;
+  const endR = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const vt = document.startViewTransition(apply);
+  vt.ready.then(() => document.documentElement.animate(
+    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endR}px at ${x}px ${y}px)`] },
+    { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
+  )).catch(() => {});
 });
 
 // Export / Import

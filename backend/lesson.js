@@ -17,10 +17,23 @@ $$("[data-set]").forEach(b => b.onclick = () => setLang(b.dataset.set));
 const initLang = params.get("lang") || store.get("lesson_lang");
 setLang(initLang === "en" ? "en" : "hi");
 
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 root.dataset.theme = params.get("theme") || store.get("lesson_theme") || "light";
 const theme = document.createElement("button");
 const paintTheme = () => theme.textContent = root.dataset.theme === "dark" ? "Light" : "Dark";
-theme.onclick = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; store.set("lesson_theme", root.dataset.theme); paintTheme(); };
+const flipTheme = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; store.set("lesson_theme", root.dataset.theme); paintTheme(); };
+theme.onclick = e => {
+  if (!document.startViewTransition || reduceMotion) return flipTheme();
+  const r = theme.getBoundingClientRect();
+  const x = e.clientX || r.left + r.width / 2;
+  const y = e.clientY || r.top + r.height / 2;
+  const endR = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const vt = document.startViewTransition(flipTheme);
+  vt.ready.then(() => root.animate(
+    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endR}px at ${x}px ${y}px)`] },
+    { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
+  )).catch(() => {});
+};
 paintTheme();
 ($(".top div") || $(".top")).appendChild(theme);
 
@@ -65,6 +78,12 @@ $$("[data-sim]").forEach(sim => {
   let i = 0;
   function show(k) { i = k; frames.forEach((f, n) => f.hidden = n !== i); dots.forEach((d, n) => d.setAttribute("aria-pressed", n === i)); back.disabled = i === 0; next.disabled = i === frames.length - 1; }
   back.onclick = () => show(i - 1); next.onclick = () => show(i + 1);
+  sim.tabIndex = 0;
+  sim.addEventListener("keydown", e => {
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); show(i - 1); }
+    if (e.key === "ArrowRight" && i < frames.length - 1) { e.preventDefault(); show(i + 1); }
+  });
   sim.prepend(nav); sim.append(foot); show(0);
 });
 
@@ -121,3 +140,116 @@ if (slug && window.CHAPTERS) {
 if ($("#course")) $("#course").innerHTML = CHAPTERS.map(c => LESSONS[c.slug]
   ? `<a class="card" href="${LESSONS[c.slug]}"><b>${c.n}</b>${c.title}</a>`
   : `<div class="card off"><b>${c.n}</b>${c.title}<small>Not written yet</small></div>`).join("");
+
+// SVG diagram draw-in + lightweight rAF packet flow
+if (!reduceMotion) {
+  const svgs = $$("figure svg");
+  const activeFlows = new Set();
+  let rafId = 0;
+
+  const initFlow = svg => {
+    const tagged = [...svg.querySelectorAll("path.ln.flow")];
+    const isSeqOrChain = svg.dataset.kind === "seq" || svg.dataset.kind === "chain";
+    const paths = tagged.length ? tagged : (isSeqOrChain ? [...svg.querySelectorAll("path.ln:not(.dim)")] : []);
+    const segs = paths.map(p => ({ p, len: p.getTotalLength ? p.getTotalLength() : 0, bad: p.classList.contains("bad") })).filter(s => s.len > 4);
+    if (!segs.length) return null;
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("r", "3.2");
+    dot.setAttribute("class", "flow-pkt");
+    svg.appendChild(dot);
+    return { svg, segs, dot, idx: 0, start: 0 };
+  };
+
+  const tick = now => {
+    for (const f of activeFlows) {
+      if (!f.start) f.start = now;
+      const seg = f.segs[f.idx];
+      const dur = Math.max(600, Math.min(1300, seg.len * 3.2));
+      const t = (now - f.start) / dur;
+      if (t >= 1) {
+        f.idx = (f.idx + 1) % f.segs.length;
+        f.start = now;
+      } else {
+        const pt = seg.p.getPointAtLength(t * seg.len);
+        f.dot.setAttribute("cx", pt.x.toFixed(1));
+        f.dot.setAttribute("cy", pt.y.toFixed(1));
+        f.dot.classList.toggle("bad", seg.bad);
+      }
+    }
+    rafId = activeFlows.size ? requestAnimationFrame(tick) : 0;
+  };
+
+  const prepDraw = svg => {
+    const lines = [...svg.querySelectorAll("path.ln")];
+    const items = [];
+    for (const p of lines) {
+      const len = p.getTotalLength ? p.getTotalLength() : 0;
+      if (len > 0) {
+        p.style.strokeDasharray = len;
+        p.style.strokeDashoffset = len;
+        items.push(p);
+      }
+    }
+    return () => {
+      items.forEach((p, idx) => {
+        const delay = Math.min(idx * 65, 420);
+        p.style.transition = `stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
+        p.style.strokeDashoffset = "0";
+        setTimeout(() => { p.style.strokeDasharray = ""; p.style.strokeDashoffset = ""; p.style.transition = ""; }, 650 + delay);
+      });
+    };
+  };
+
+  const flows = new Map();
+  const draws = new Map();
+  svgs.forEach(svg => {
+    draws.set(svg, prepDraw(svg));
+    const f = initFlow(svg);
+    if (f) flows.set(svg, f);
+  });
+
+  const setSvgVisible = (svg, visible) => {
+    if (visible) {
+      const runDraw = draws.get(svg);
+      if (runDraw) { runDraw(); draws.delete(svg); }
+      const f = flows.get(svg);
+      if (f && !activeFlows.has(f)) { f.start = 0; activeFlows.add(f); if (!rafId) rafId = requestAnimationFrame(tick); }
+    } else {
+      const f = flows.get(svg);
+      if (f) activeFlows.delete(f);
+    }
+  };
+
+  if (isEmbed) {
+    const updateFromParentViewport = (frameTop, vh) => {
+      svgs.forEach(svg => {
+        const r = svg.getBoundingClientRect();
+        setSvgVisible(svg, frameTop + r.bottom > 48 && frameTop + r.top < vh - 24);
+      });
+    };
+    let gotParentVp = false;
+    window.addEventListener("message", e => {
+      if (e.data?.type === "viewport" && typeof e.data.top === "number" && typeof e.data.vh === "number") {
+        gotParentVp = true;
+        updateFromParentViewport(e.data.top, e.data.vh);
+      }
+    });
+    // Fallback if embedded outside index.html (no viewport messages)
+    setTimeout(() => {
+      if (!gotParentVp) {
+        try {
+          const fr = window.frameElement?.getBoundingClientRect();
+          if (fr) return updateFromParentViewport(fr.top, window.parent.innerHeight);
+        } catch {}
+        draws.forEach(run => run()); draws.clear();
+      }
+    }, 350);
+  } else if (window.IntersectionObserver) {
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) setSvgVisible(e.target, e.isIntersecting);
+    }, { threshold: 0.15 });
+    svgs.forEach(svg => io.observe(svg));
+  } else {
+    requestAnimationFrame(() => { draws.forEach(run => run()); draws.clear(); });
+  }
+}

@@ -17,9 +17,10 @@ def line(x1,y1,x2,y2,c=""):
     return f'<path d="M{x1} {y1}L{x2} {y2}" class="ln {c}" marker-end="url(#{"ab" if "bad" in c else "a"})"/>'
 def arrow(x1,y1,x2,y2,label="",c="",dy=-8):
     return line(x1,y1,x2,y2,c)+(T((x1+x2)/2,(y1+y2)/2+dy,label,"m "+c) if label else "")
-def svg(h,body):
+def svg(h,body,kind=""):
     defs='<defs>'+"".join(f'<marker id="{i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="{c}"/></marker>' for i,c in (("a","hd"),("ab","hdb")))+'</defs>'
-    return f'<svg viewBox="0 0 {W} {h}" role="img">{defs}{body}</svg>'
+    k=f' data-kind="{kind}"' if kind else ""
+    return f'<svg viewBox="0 0 {W} {h}" role="img"{k}>{defs}{body}</svg>'
 
 def sequence(actors,steps):
     """steps: (from, to, label, cls) or ('note', actor, text, cls)"""
@@ -36,14 +37,14 @@ def sequence(actors,steps):
             body+=T((xs[a]+xs[b])/2,y-8,l,"s "+c)+line(xs[a]+d/2,y,xs[b]-d/2,y,c); y+=44
     life="".join(f'<path d="M{x} 46L{x} {y-14}" class="life"/>' for x in xs)
     heads="".join(box(x-bw/2,6,bw,40,a,c="acc") for x,a in zip(xs,actors))
-    return svg(y-6,life+heads+body)
+    return svg(y-6,life+heads+body,"seq")
 
 def chain(items,h=84,c=""):
     n=len(items); gap=34; w=(W-4-gap*(n-1))/n; o=""
     for i,it in enumerate(items):
         x=2+i*(w+gap); o+=box(x,8,w,h,*it,c="acc" if i==n-1 else c)
         if i<n-1: o+=arrow(x+w+3,8+h/2,x+w+gap-3,8+h/2)
-    return svg(h+16,o)
+    return svg(h+16,o,"chain")
 
 D={}  # file -> [(section id, svg, hinglish caption, english caption)]
 def add(f,sec,s,hi,en): D.setdefault(f,[]).append((sec,s,hi,en))
@@ -136,14 +137,15 @@ for _f in sorted((ROOT/"tools"/"diag").glob("*.py")): exec(_f.read_text())
 
 CSS="""
 /* diagrams */
-figure{margin:24px 0 32px}figure .art{overflow-x:auto;border:1px solid var(--line);border-radius:8px;padding:16px 12px}
+figure{margin:24px 0 32px}figure .art{overflow-x:auto;background:var(--soft);border:1px solid var(--line-strong);border-radius:10px;padding:16px 12px;box-shadow:inset 0 1px 0 var(--card-hi),0 1px 0 var(--card-lo),0 10px 22px -16px var(--card-sh)}
 figure svg{display:block;width:100%;min-width:560px;height:auto}
 figcaption{font:14px/1.5 var(--ui);color:var(--mut);margin-top:10px}
-svg text{font:13px var(--ui);fill:var(--tx)}svg .b{font-weight:600}svg .m{fill:var(--mut);font-size:12.5px}svg .s{font-size:12.5px}svg text.bad{fill:var(--red)}
-svg .bx{fill:var(--soft);stroke:var(--line);stroke-width:1.5}svg .bx.acc{fill:var(--tint);stroke:var(--acc)}svg .bx.bad{fill:var(--bg);stroke:var(--red)}
-svg .ln{stroke:var(--mut);stroke-width:1.5;fill:none}svg .ln.bad{stroke:var(--red)}svg .ln.dim{stroke:var(--line)}
+svg text{font:13px var(--ui);fill:var(--tx)}svg .b{font-weight:600}svg .m{fill:var(--mut);font-size:12.5px}svg .s{font-size:12.5px}svg text.bad{fill:var(--red-ink)}
+svg .bx{fill:var(--card-2);stroke:var(--line-strong);stroke-width:1.5}svg .bx.acc{fill:var(--tint);stroke:var(--acc)}svg .bx.bad{fill:var(--red-bg);stroke:var(--red)}
+svg .ln{stroke:var(--mut);stroke-width:1.5;fill:none}svg .ln.bad{stroke:var(--red)}svg .ln.dim{stroke:var(--line-strong)}
 svg .hd{fill:var(--mut)}svg .hdb{fill:var(--red)}svg .dotc{fill:var(--acc)}
-svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 4;fill:none}svg .zone{fill:none;stroke:var(--mut);stroke-dasharray:6 5}
+svg .life{stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:4 4;fill:none}svg .zone{fill:none;stroke:var(--mut);stroke-dasharray:6 5}
+svg .flow-pkt{fill:var(--acc);pointer-events:none;opacity:.92}svg .flow-pkt.bad{fill:var(--red)}
 """
 css=ROOT/"lesson.css"; s=css.read_text()
 css.write_text(re.sub(r"\n/\* diagrams \*/.*?(?=\n/\* |\Z)","",s,flags=re.S).rstrip()+"\n"+CSS)

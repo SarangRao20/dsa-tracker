@@ -448,13 +448,6 @@
           <span class="material-symbols-outlined">menu_book</span>
           <span>4-Step Loop &amp; Constraints</span>
         </button>
-        <a href="algos.html" class="w-full flex items-center justify-between px-space-sm py-1.5 rounded-lg text-body-sm font-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150">
-          <span class="flex items-center gap-space-sm">
-            <span class="material-symbols-outlined">menu_book</span>
-            <span>Algorithm Guides</span>
-          </span>
-          <span class="material-symbols-outlined text-on-surface-variant" style="font-size:14px;">open_in_new</span>
-        </a>
         <button id="gist-sync-btn" class="w-full flex items-center justify-between px-space-sm py-1.5 rounded-lg text-body-sm font-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
           <span class="flex items-center gap-space-sm">
             <span class="material-symbols-outlined">cloud_sync</span>
@@ -586,15 +579,9 @@
             </div>
             <span class="font-label-sm text-label-sm text-on-surface-variant" id="phase-pct-label">0%</span>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h1 class="font-headline-lg-mobile md:font-headline-md text-headline-lg-mobile md:text-headline-md text-on-surface" id="phase-title">
-              Loading...
-            </h1>
-            <a id="phase-algo-guide-link" href="algos.html" class="hidden px-2.5 py-1 rounded-lg border border-outline-variant hover:border-primary/50 font-label-sm text-label-sm text-secondary hover:text-on-surface transition-colors inline-flex items-center gap-1">
-              <span>Read Intuition Guide</span>
-              <span class="material-symbols-outlined" style="font-size:14px;">arrow_forward</span>
-            </a>
-          </div>
+          <h1 class="font-headline-lg-mobile md:font-headline-md text-headline-lg-mobile md:text-headline-md text-on-surface" id="phase-title">
+            Loading...
+          </h1>
           <div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
             <div class="h-full bg-secondary rounded-full transition-all duration-200" id="phase-progress-bar" style="width: 0%;"></div>
           </div>
@@ -604,17 +591,18 @@
         <div class="paper-card overflow-hidden hidden" id="templates-card">
           <button aria-expanded="true" class="w-full flex items-center justify-between px-space-md py-space-sm border-b border-outline-variant hover:bg-surface-container-high transition-colors duration-150" id="toggle-templates-btn" type="button">
             <span class="flex items-center gap-space-sm font-headline-sm text-headline-sm text-on-surface">
-              <span class="material-symbols-outlined text-on-surface-variant">code</span>
-              <span>Algorithms &amp; Python Templates</span>
+              <span class="material-symbols-outlined text-secondary">code</span>
+              <span>Pattern Intuition &amp; Python Template</span>
+              <span id="template-complexity-pills" class="hidden sm:inline-flex items-center gap-1.5 ml-2"></span>
             </span>
             <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-150" id="toggle-templates-icon">expand_less</span>
           </button>
-          <div class="p-space-md grid grid-cols-1 lg:grid-cols-12 gap-space-md" id="templates-panel-body">
-            <div class="lg:col-span-5 space-y-space-sm">
-              <p class="font-label-sm text-label-sm text-on-surface-variant">CORE PATTERNS</p>
-              <ul class="space-y-space-sm text-body-sm font-body-sm text-on-surface-variant" id="phase-algos-list"></ul>
+          <div class="p-space-md grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start" id="templates-panel-body">
+            <div class="lg:col-span-6 space-y-2.5">
+              <p class="font-label-sm text-label-sm text-on-surface-variant tracking-wider">CORE INTUITION</p>
+              <ul class="space-y-2 text-body-sm font-body-sm text-on-surface-variant" id="phase-algos-list"></ul>
             </div>
-            <div class="lg:col-span-7 code-well border border-outline-variant rounded-xl overflow-hidden">
+            <div class="lg:col-span-6 code-well border border-outline-variant rounded-xl overflow-hidden">
               <div class="code-well-head flex items-center justify-between px-space-md py-1.5 border-b border-outline-variant">
                 <span class="font-label-sm text-label-sm text-on-surface-variant" id="template-filename">template.py</span>
                 <button class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-high text-label-sm font-label-sm text-on-surface transition-colors duration-150" id="copy-code-btn" type="button">
@@ -1457,6 +1445,246 @@ const ALGO_GROUPS = [
   { group: "Bit & Math", algos: ["Bit Manipulation", "Math / Bit"] }
 ];
 
+const ALGO_APPROACHES = {
+  "HashMap / Hashing": {
+    file: "hashmap_set.py", time: "O(N)", space: "O(N)",
+    algos: [
+      ["When to spot", "Need O(1) lookup for 'seen before?', complement (target - x), or frequency count."],
+      ["Core intuition", "Trade O(N) memory to turn O(N²) nested scans into a single pass. Check BEFORE inserting so x doesn't pair with itself."]
+    ],
+    template: `seen = {}\nfor i, x in enumerate(nums):\n    if target - x in seen:\n        return [seen[target - x], i]\n    seen[x] = i`
+  },
+  "Prefix Sum": {
+    file: "prefix_sum.py", time: "O(N)", space: "O(N)",
+    algos: [
+      ["When to spot", "Subarray sum = K or divisible by K — especially when negative numbers exist (Sliding Window fails)."],
+      ["Core intuition", "Sum(l..r) = pref[r] - pref[l-1]. Seed seen={0:1} and count how often (curr - K) appeared earlier."]
+    ],
+    template: `seen, pref, ans = {0: 1}, 0, 0\nfor x in nums:\n    pref += x\n    ans += seen.get(pref - k, 0)\n    seen[pref] = seen.get(pref, 0) + 1`
+  },
+  "Kadane's Algorithm": {
+    file: "kadane.py", time: "O(N)", space: "O(1)",
+    algos: [
+      ["When to spot", "Maximum (or minimum) sum contiguous subarray."],
+      ["Core intuition", "If running sum curr < 0, drop past baggage and restart at x: curr = max(x, curr + x). Initialize with nums[0], not 0."]
+    ],
+    template: `curr = best = nums[0]\nfor x in nums[1:]:\n    curr = max(x, curr + x)\n    best = max(best, curr)\nreturn best`
+  },
+  "Two Pointers": {
+    file: "two_pointers.py", time: "O(N)", space: "O(1)",
+    algos: [
+      ["When to spot", "Sorted pairs/3Sum, palindromes, trapping water, or in-place compaction."],
+      ["Core intuition", "Place l=0, r=n-1; safely discard whichever side cannot beat the current target."]
+    ],
+    template: `l, r = 0, len(nums) - 1\nwhile l < r:\n    s = nums[l] + nums[r]\n    if s == target: return [l, r]\n    if s < target: l += 1\n    else: r -= 1`
+  },
+  "Sliding Window": {
+    file: "sliding_window.py", time: "O(N)", space: "O(K)",
+    algos: [
+      ["When to spot", "Longest/shortest contiguous substring or subarray satisfying a window rule."],
+      ["Core intuition", "Expand r to add 1 item; while window is invalid, shrink l. Each index enters & leaves once → O(N)."]
+    ],
+    template: `l, ans, win = 0, 0, {}\nfor r, ch in enumerate(s):\n    win[ch] = win.get(ch, 0) + 1\n    while invalid(win):\n        win[s[l]] -= 1; l += 1\n    ans = max(ans, r - l + 1)`
+  },
+  "Boyer-Moore Voting": {
+    file: "boyer_moore.py", time: "O(N)", space: "O(1)",
+    algos: [
+      ["Core intuition", "Cancel pairs of different elements; any > N/2 majority survives at the end."]
+    ],
+    template: `cand, cnt = None, 0\nfor x in nums:\n    if cnt == 0: cand = x\n    cnt += 1 if x == cand else -1\nreturn cand`
+  },
+  "Strings / Design": {
+    file: "string_patterns.py", time: "O(N)", space: "O(N)",
+    algos: [
+      ["Char Frequency", "Use 26-len tuple/array as HashMap key for anagrams."],
+      ["Encode / Decode", "Prefix each chunk with len(s) + '#' so any character inside is safe."],
+      ["Palindrome Expand", "Expand (l, r) outward from each center (i,i) & (i,i+1) in O(1) space."]
+    ],
+    template: `def expand(s, l, r):\n    while l >= 0 and r < len(s) and s[l] == s[r]:\n        l -= 1; r += 1\n    return s[l + 1:r]`
+  },
+  "KMP / String Algo": {
+    file: "kmp_lps.py", time: "O(N+M)", space: "O(M)",
+    algos: [
+      ["When to spot", "Exact substring search in O(N+M) or longest prefix that is also suffix."],
+      ["LPS Array", "Never move text pointer i backward; on mismatch jump pattern pointer j = lps[j-1]."]
+    ],
+    template: `lps, j, i = [0]*len(pat), 0, 1\nwhile i < len(pat):\n    if pat[i] == pat[j]: j += 1; lps[i] = j; i += 1\n    elif j: j = lps[j - 1]\n    else: i += 1`
+  },
+  "Binary Search": {
+    file: "binary_search.py", time: "O(log N)", space: "O(1)",
+    algos: [
+      ["Core intuition", "Cut search space in half each step; in rotated arrays check which half is sorted."]
+    ],
+    template: `l, r = 0, len(nums) - 1\nwhile l <= r:\n    m = (l + r) // 2\n    if nums[m] == target: return m\n    if nums[m] < target: l = m + 1\n    else: r = m - 1`
+  },
+  "BS on Answer": {
+    file: "bs_on_answer.py", time: "O(N log R)", space: "O(1)",
+    algos: [
+      ["When to spot", "Minimize maximum / maximize minimum (Koko bananas, ship capacity, split array)."],
+      ["Core intuition", "Binary search the answer range [lo, hi] with a monotonic feasible(mid) check."]
+    ],
+    template: `l, r = min_ans, max_ans\nwhile l < r:\n    m = (l + r) // 2\n    if feasible(m): r = m\n    else: l = m + 1\nreturn l`
+  },
+  "Stack": {
+    file: "stack.py", time: "O(N)", space: "O(N)",
+    algos: [
+      ["Core intuition", "LIFO matches most recent open bracket/token with the current closing one."]
+    ],
+    template: `st = []\nfor ch in s:\n    if ch in "([{": st.append(ch)\n    elif not st or st.pop() != pair[ch]: return False\nreturn not st`
+  },
+  "Monotonic Stack / Deque": {
+    file: "monotonic_stack.py", time: "O(N)", space: "O(N)",
+    algos: [
+      ["When to spot", "Next greater/smaller element, daily temps, histogram rectangle, sliding window max."],
+      ["Core intuition", "Store INDICES on stack; pop whenever a better boundary arrives. Each index pushed/popped ≤ 1x."]
+    ],
+    template: `st, ans = [], [0] * len(nums)\nfor i, x in enumerate(nums):\n    while st and nums[st[-1]] < x:\n        idx = st.pop(); ans[idx] = i - idx\n    st.append(i)`
+  },
+  "Fast & Slow Pointers": {
+    file: "fast_slow.py", time: "O(N)", space: "O(1)",
+    algos: [
+      ["Floyd's Cycle", "Slow moves 1, fast moves 2. After collision, reset one to head & step both 1x to find cycle start."]
+    ],
+    template: `slow = fast = head\nwhile fast and fast.next:\n    slow, fast = slow.next, fast.next.next\n    if slow == fast: return True\nreturn False`
+  },
+  "Linked List": {
+    file: "linked_list.py", time: "O(N)", space: "O(1)",
+    algos: [
+      ["Dummy + Reverse", "Use dummy node for head edge cases; track prev/curr/nxt for O(1) in-place reversal."]
+    ],
+    template: `prev, curr = None, head\nwhile curr:\n    nxt = curr.next; curr.next = prev\n    prev, curr = curr, nxt\nreturn prev`
+  },
+  "Tree DFS": {
+    file: "tree_dfs.py", time: "O(N)", space: "O(H)",
+    algos: [
+      ["Bottom-up DFS", "Ask children for height/sum, update global ans, return single branch to parent."]
+    ],
+    template: `def dfs(node):\n    if not node: return 0\n    l, r = dfs(node.left), dfs(node.right)\n    ans = max(ans, l + r)\n    return 1 + max(l, r)`
+  },
+  "Tree BFS (Level Order)": {
+    file: "tree_bfs.py", time: "O(N)", space: "O(W)",
+    algos: [
+      ["Level Snapshot", "Freeze `len(q)` at start of each iteration to process one full level at a time."]
+    ],
+    template: `q = deque([root])\nwhile q:\n    for _ in range(len(q)):\n        n = q.popleft()\n        if n.left: q.append(n.left)\n        if n.right: q.append(n.right)`
+  },
+  "BST": {
+    file: "bst.py", time: "O(H)", space: "O(H)",
+    algos: [
+      ["Inorder & Bounds", "Inorder gives sorted order; validate BST by passing (low, high) bounds down."]
+    ],
+    template: `def valid(n, lo, hi):\n    if not n: return True\n    return lo < n.val < hi and valid(n.left, lo, n.val) and valid(n.right, n.val, hi)`
+  },
+  "Heap / Priority Queue": {
+    file: "heap_pq.py", time: "O(N log K)", space: "O(K)",
+    algos: [
+      ["Top-K & Two Heaps", "Size-K Min-Heap keeps K largest (evict smallest); negate `-x` in Python for Max-Heap."]
+    ],
+    template: `import heapq\nh = []\nfor x in nums:\n    heapq.heappush(h, x)\n    if len(h) > k: heapq.heappop(h)\nreturn h[0]`
+  },
+  "Trie": {
+    file: "trie.py", time: "O(L)", space: "O(Chars)",
+    algos: [
+      ["Prefix Tree", "Share common prefixes via children dict + is_end flag."],
+      ["Bitwise XOR Trie", "Insert 31-bit MSB→LSB into 0/1 Trie; walk opposite bit (1^b) for Max XOR."]
+    ],
+    template: `class TrieNode:\n    def __init__(self): self.ch, self.end = {}, False\n\ndef insert(root, word):\n    cur = root\n    for c in word: cur = cur.ch.setdefault(c, TrieNode())\n    cur.end = True`
+  },
+  "Graph DFS / Bipartite": {
+    file: "graph_dfs.py", time: "O(V+E)", space: "O(V)",
+    algos: [
+      ["Components & Bipartite", "Mark visited on entry; for bipartite check, color neighbors 1 - color."]
+    ],
+    template: `def dfs(u):\n    vis.add(u)\n    for v in adj[u]:\n        if v not in vis: dfs(v)`
+  },
+  "Graph BFS / Multi-Source": {
+    file: "graph_bfs.py", time: "O(V+E)", space: "O(V)",
+    algos: [
+      ["Multi-Source BFS", "Push ALL starting sources at t=0; mark visited WHEN PUSHING to avoid duplicate queue entries."]
+    ],
+    template: `q = deque(sources)\nwhile q:\n    r, c = q.popleft()\n    for dr, dc in ((1,0),(-1,0),(0,1),(0,-1)):\n        nr, nc = r+dr, c+dc\n        if ok(nr, nc): mark(nr, nc); q.append((nr, nc))`
+  },
+  "Topological Sort": {
+    file: "topo_kahn.py", time: "O(V+E)", space: "O(V)",
+    algos: [
+      ["Kahn's BFS", "Seed queue with indegree == 0; pop, decrement neighbors. If len(order) < V → cycle exists."]
+    ],
+    template: `q = deque([i for i in range(V) if indeg[i] == 0])\norder = []\nwhile q:\n    u = q.popleft(); order.append(u)\n    for v in adj[u]:\n        indeg[v] -= 1\n        if indeg[v] == 0: q.append(v)`
+  },
+  "Disjoint Set Union (DSU)": {
+    file: "dsu_kruskal.py", time: "O(α(N))", space: "O(N)",
+    algos: [
+      ["Path Compression", "find(x) flattens parent pointers in ~O(1)."],
+      ["Kruskal's MST", "Sort edges by weight; union(u, v) if find(u) != find(v)."]
+    ],
+    template: `def find(x):\n    if parent[x] != x: parent[x] = find(parent[x])\n    return parent[x]\ndef union(a, b):\n    ra, rb = find(a), find(b)\n    if ra == rb: return False\n    parent[rb] = ra; return True`
+  },
+  "Dijkstra / Shortest Path": {
+    file: "dijkstra_mst.py", time: "O(E log V)", space: "O(V+E)",
+    algos: [
+      ["Dijkstra", "Min-Heap (dist, u); skip stale entries (`if d > dist[u]: continue`). Fails on negative weights."],
+      ["Bellman-Ford & Prim's", "Bellman-Ford relaxes all edges K+1x (neg weights / K stops); Prim's grows MST via Min-Heap."]
+    ],
+    template: `dist, pq = [float('inf')]*V, [(0, src)]\ndist[src] = 0\nwhile pq:\n    d, u = heapq.heappop(pq)\n    if d > dist[u]: continue\n    for v, w in adj[u]:\n        if d + w < dist[v]: dist[v] = d + w; heapq.heappush(pq, (dist[v], v))`
+  },
+  "Backtracking": {
+    file: "backtracking.py", time: "O(2^N)", space: "O(N)",
+    algos: [
+      ["Choose → Explore → Undo", "Append a copy `path[:]`; sort first to skip duplicate branches (`j > i and nums[j]==nums[j-1]`)."]
+    ],
+    template: `def bt(i, path):\n    ans.append(path[:])\n    for j in range(i, len(nums)):\n        if j > i and nums[j] == nums[j-1]: continue\n        path.append(nums[j]); bt(j + 1, path); path.pop()`
+  },
+  "Greedy": {
+    file: "greedy.py", time: "O(N)", space: "O(1)",
+    algos: [
+      ["Core intuition", "Take locally optimal step when swapping/delaying can never improve global result."]
+    ],
+    template: `reach = 0\nfor i, jump in enumerate(nums):\n    if i > reach: return False\n    reach = max(reach, i + jump)\nreturn True`
+  },
+  "Intervals": {
+    file: "intervals.py", time: "O(N log N)", space: "O(N)",
+    algos: [
+      ["Sort Start vs End", "Sort by START to merge overlaps; sort by END to keep max non-overlapping intervals."]
+    ],
+    template: `intervals.sort(key=lambda x: x[0])\nres = [intervals[0]]\nfor s, e in intervals[1:]:\n    if s <= res[-1][1]: res[-1][1] = max(res[-1][1], e)\n    else: res.append([s, e])`
+  },
+  "1D / Grid DP": {
+    file: "dp_1d_grid.py", time: "O(N)", space: "O(1)",
+    algos: [
+      ["Recurrence", "Define dp[i] clearly (House Robber, Climbing Stairs, Grid Paths) and roll into O(1)/1D state."]
+    ],
+    template: `prev2 = prev1 = 0\nfor x in nums:\n    prev2, prev1 = prev1, max(prev1, prev2 + x)\nreturn prev1`
+  },
+  "Knapsack / Subsequence DP": {
+    file: "knapsack.py", time: "O(N·W)", space: "O(W)",
+    algos: [
+      ["0/1 vs Unbounded", "0/1 loops capacity BACKWARDS (use once); Unbounded (Coin Change) loops FORWARDS (reuse)."]
+    ],
+    template: `dp = [float('inf')] * (amount + 1)\ndp[0] = 0\nfor c in coins:\n    for a in range(c, amount + 1):\n        dp[a] = min(dp[a], dp[a - c] + 1)`
+  },
+  "String / LCS DP": {
+    file: "lcs_edit_dp.py", time: "O(M·N)", space: "O(M·N)",
+    algos: [
+      ["2D String Grid", "Match → 1 + diag dp[i-1][j-1]; Mismatch → best of top, left, diag (Edit Distance)."]
+    ],
+    template: `dp = [[0]*(n+1) for _ in range(m+1)]\nfor i in range(1, m+1):\n    for j in range(1, n+1):\n        dp[i][j] = 1 + dp[i-1][j-1] if a[i-1]==b[j-1] else max(dp[i-1][j], dp[i][j-1])`
+  },
+  "LIS Pattern": {
+    file: "lis_bisect.py", time: "O(N log N)", space: "O(N)",
+    algos: [
+      ["Patience Sort", "Maintain tails[]; replace first >= x via bisect_left(tails, x) or append."]
+    ],
+    template: `from bisect import bisect_left\ntails = []\nfor x in nums:\n    i = bisect_left(tails, x)\n    if i == len(tails): tails.append(x)\n    else: tails[i] = x\nreturn len(tails)`
+  },
+  "Bit Manipulation": {
+    file: "bit_tricks.py", time: "O(1)", space: "O(1)",
+    algos: [
+      ["Bit Identities", "x ^ x = 0 cancels pairs; n & (n - 1) clears lowest set bit."]
+    ],
+    template: `cnt = 0\nwhile n:\n    n &= n - 1; cnt += 1\nreturn cnt`
+  }
+};
+
 // Build "By Algorithm" dynamic sections grouped by Domain -> Sub-pattern
 function buildAlgoSections() {
   const map = new Map();
@@ -1479,12 +1707,18 @@ function buildAlgoSections() {
     g.algos.forEach(algo => {
       if (map.has(algo)) {
         added.add(algo);
+        const guide = ALGO_APPROACHES[algo];
         out.push({
           id: `alg_${idx++}`,
           group: g.group,
           short: algo,
           icon: "category",
           title: `${g.group} → ${algo}`,
+          file: guide?.file,
+          time: guide?.time,
+          space: guide?.space,
+          algos: guide?.algos,
+          template: guide?.template,
           problems: map.get(algo)
         });
       }
@@ -1785,18 +2019,19 @@ function render() {
     document.getElementById("phase-pct-label").textContent = `${sPct}%`;
     document.getElementById("phase-progress-bar").style.width = `${sPct}%`;
     document.getElementById("phase-title").textContent = s.title;
-    const guideLink = document.getElementById("phase-algo-guide-link");
-    if (guideLink) {
-      if (activeSheet === "algo") guideLink.classList.remove("hidden");
-      else guideLink.classList.add("hidden");
-    }
 
     if (s.algos && s.template) {
       templatesCard.classList.remove("hidden");
+      const pillsEl = document.getElementById("template-complexity-pills");
+      if (pillsEl) {
+        pillsEl.innerHTML = (s.time || s.space)
+          ? `${s.time ? `<span class="px-2 py-0.5 rounded font-label-sm text-[11px] bg-secondary/15 text-secondary border border-secondary/30">Time ${s.time}</span>` : ""}${s.space ? `<span class="px-2 py-0.5 rounded font-label-sm text-[11px] bg-surface-container-high text-on-surface-variant border border-outline-variant">Space ${s.space}</span>` : ""}`
+          : "";
+      }
       document.getElementById("phase-algos-list").innerHTML = s.algos.map((a, i) => `
-        <li class="flex items-start gap-space-sm">
-          <span class="font-label-sm text-label-sm text-secondary mt-0.5">0${i + 1}</span>
-          <span><strong class="text-on-surface font-medium">${a[0]}:</strong> ${a[1]}</span>
+        <li class="flex items-start gap-2.5 p-2.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest/60">
+          <span class="px-1.5 py-0.5 rounded font-label-sm text-[11px] bg-secondary/15 text-secondary border border-secondary/25 shrink-0 mt-0.5">0${i + 1}</span>
+          <span class="leading-relaxed"><strong class="text-on-surface font-semibold">${a[0]}:</strong> ${a[1]}</span>
         </li>
       `).join("");
       document.getElementById("template-filename").textContent = s.file;

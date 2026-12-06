@@ -634,6 +634,16 @@
           </div>
         </div>
         <iframe id="backend-lesson-frame" title="Backend Lesson" class="w-full border-0 rounded-lg" style="min-height:720px;background:transparent;" scrolling="no"></iframe>
+        <div class="pt-space-md border-t border-outline-variant space-y-2" id="backend-notes-box">
+          <div class="flex items-center justify-between gap-2">
+            <label for="backend-note-input" class="font-label-sm text-label-sm text-on-surface font-semibold inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-secondary" style="font-size:16px;">edit_note</span>
+              <span>My Approach &amp; Notes</span>
+            </label>
+            <span id="backend-note-status" class="font-label-sm text-label-sm text-on-surface-variant">Saved in localStorage · Syncs via Gist/JSON</span>
+          </div>
+          <textarea id="backend-note-input" rows="3" placeholder="Write your key takeaways, mental model, or edge cases for this chapter..." class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary"></textarea>
+        </div>
         <div class="flex items-center justify-between pt-space-md border-t border-outline-variant">
           <button id="reader-prev-btn" class="px-3.5 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container-high font-label-md text-label-md text-on-surface inline-flex items-center gap-1.5 transition-colors" type="button">
             <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span>
@@ -765,23 +775,21 @@
     </div>
   </div>
 
-  <!-- Native Interactive System Design Modal -->
-  <div class="fixed inset-0 z-50 hidden items-center justify-center p-space-md" style="background: var(--modal-backdrop); backdrop-filter: blur(2px);" id="native-sd-modal">
-    <div class="paper-card max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2 px-space-lg py-space-md border-b border-outline-variant">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-secondary/15 text-secondary border border-secondary/30 shrink-0">Interactive</span>
-          <h3 class="font-label-md text-title-sm text-on-surface font-semibold truncate" id="native-sd-title">System Design</h3>
+  <!-- Approach Notes Modal (DSA & System Design) -->
+  <div class="fixed inset-0 z-50 hidden items-center justify-center p-space-md" style="background: var(--modal-backdrop); backdrop-filter: blur(2px);" id="notes-modal">
+    <div class="paper-card max-w-xl w-full p-space-lg space-y-space-md">
+      <div class="flex items-center justify-between gap-2 border-b border-outline-variant pb-space-sm">
+        <div class="min-w-0">
+          <p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">My Approach &amp; Notes</p>
+          <h3 class="font-label-md text-title-sm text-on-surface font-semibold truncate" id="notes-modal-title">Problem</h3>
         </div>
-        <div class="flex items-center gap-2">
-          <div class="inline-flex items-center gap-1 p-0.5 rounded-lg border border-outline-variant bg-surface-container-lowest">
-            <button id="sd-lang-hi" class="px-2.5 py-1 font-label-sm rounded-md transition-colors" type="button">Hinglish</button>
-            <button id="sd-lang-en" class="px-2.5 py-1 font-label-sm rounded-md transition-colors" type="button">English</button>
-          </div>
-          <button class="px-2.5 py-1 rounded-lg border border-outline-variant text-on-surface-variant hover:text-on-surface font-label-sm" id="close-native-sd-btn" type="button">Close</button>
-        </div>
+        <button class="px-2.5 py-1 rounded-lg border border-outline-variant text-on-surface-variant hover:text-on-surface font-label-sm" id="close-notes-btn" type="button">Done</button>
       </div>
-      <iframe id="native-sd-frame" title="Interactive System Design Lesson" class="w-full flex-1 border-0" style="min-height:72vh;background:transparent;"></iframe>
+      <textarea id="notes-modal-input" rows="6" placeholder="Write your approach, time/space complexity, or gotchas so you remember next time..." class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary"></textarea>
+      <div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+        <span id="notes-modal-status">Auto-saved to browser localStorage (syncs via Gist &amp; Export JSON)</span>
+        <button id="notes-modal-clear" type="button" class="text-error hover:underline">Clear</button>
+      </div>
     </div>
   </div>
 
@@ -1534,7 +1542,7 @@ const SD_SECTIONS = [
       ["Design Splitwise", "Medium", "LLD Machine Coding", "Equal/Exact/Percent split + simplify balances", "https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/splitwise.md"],
       ["Design BookMyShow / Movie Ticket", "Hard", "LLD Machine Coding", "Seat locking & concurrency handling", "https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/movie-ticket-booking-system.md"],
       ["Design Elevator System", "Medium", "LLD Machine Coding", "SCAN/LOOK scheduling + State pattern", "https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/elevator-system.md"],
-      ["Design Rate Limiter (Code)", "Medium", "LLD Machine Coding", "Token Bucket & Sliding Window Log", "sd:rate-limiter"],
+      ["Design Rate Limiter (Code)", "Medium", "LLD Machine Coding", "Token Bucket & Sliding Window Log", "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter"],
       ["Design Tic-Tac-Toe / Chess", "Medium", "LLD Machine Coding", "Extensible board, pieces & win check", "https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/tic-tac-toe.md"]
     ]
   },
@@ -1543,7 +1551,7 @@ const SD_SECTIONS = [
     title: "System Design 03: HLD Core Building Blocks",
     problems: [
       ["Networking: DNS, HTTP/2, REST vs gRPC, WebSockets", "Easy", "HLD Core", "Long polling vs SSE vs WebSockets", "https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction"],
-      ["Load Balancers & Consistent Hashing", "Medium", "HLD Core", "L4 vs L7, virtual nodes to minimize rehashing", "sd:consistent-hashing"],
+      ["Load Balancers & Consistent Hashing", "Medium", "HLD Core", "L4 vs L7, virtual nodes to minimize rehashing", "https://www.hellointerview.com/learn/system-design/core-concepts/consistent-hashing"],
       ["Databases: Indexing, Sharding & Replication", "Medium", "HLD Core", "B-Tree vs LSM, Leader-Follower, Quorum", "https://www.hellointerview.com/learn/system-design/core-concepts/sharding"],
       ["SQL vs NoSQL & CAP / PACELC Theorem", "Medium", "HLD Core", "ACID vs BASE, trade-offs under partition", "https://www.hellointerview.com/learn/system-design/core-concepts/cap-theorem"],
       ["Caching: Redis, Write Policies & Eviction", "Medium", "HLD Core", "Cache-aside, Write-through, LRU/LFU, Stampede", "https://www.hellointerview.com/learn/system-design/core-concepts/caching"],
@@ -1554,8 +1562,8 @@ const SD_SECTIONS = [
     id: "sd4", short: "04. Top 10 HLD Systems", icon: "cloud_queue",
     title: "System Design 04: Top 10 HLD Interview Problems",
     problems: [
-      ["Design URL Shortener (TinyURL)", "Easy", "HLD System", "Base62 encoding, KGS, read-heavy caching", "sd:url-shortener"],
-      ["Design Distributed Rate Limiter", "Medium", "HLD System", "Redis + Lua atomic sliding window", "sd:rate-limiter"],
+      ["Design URL Shortener (TinyURL)", "Easy", "HLD System", "Base62 encoding, KGS, read-heavy caching", "https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly"],
+      ["Design Distributed Rate Limiter", "Medium", "HLD System", "Redis + Lua atomic sliding window", "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter"],
       ["Design Notification System", "Medium", "HLD System", "Priority queues, retries, DLQ, templates", "https://www.hellointerview.com/learn/system-design/problem-breakdowns/notification-system"],
       ["Design Chat App (WhatsApp)", "Hard", "HLD System", "WebSockets, presence, 1-1 & group fanout", "https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp"],
       ["Design News Feed (Twitter / IG)", "Medium", "HLD System", "Fan-out on write vs read, celebrity hybrid", "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed"],
@@ -1588,6 +1596,7 @@ if (!state) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 if (!state.activity) state.activity = {};
+if (!state.notes) state.notes = {};
 
 function todayStr() {
   const d = new Date();
@@ -1802,6 +1811,7 @@ function render() {
       const slug = slugify(name);
       const isDone = !!state.done[slug];
       const isRev = !!state.rev[slug];
+      const hasNote = !!(state.notes && state.notes[slug] && state.notes[slug].trim());
 
       if (statusFilter === "done" && !isDone) return;
       if (statusFilter === "todo" && isDone) return;
@@ -1815,11 +1825,6 @@ function render() {
       const safeHint = escapeHtml(hint);
       const titleHtml = url === "#"
         ? `<span class="font-body-md text-body-md font-medium text-on-surface ${isDone ? "line-through" : ""}">${safeName}</span>`
-        : url.startsWith("sd:")
-        ? `<button type="button" onclick="openNativeLesson('${url.slice(3)}', '${safeName.replace(/'/g, "\\'")}')" class="text-left font-body-md text-body-md font-medium text-on-surface hover:text-primary inline-flex items-center gap-1.5 ${isDone ? "line-through" : ""}">
-             <span>${safeName}</span>
-             <span class="px-1.5 py-0.5 rounded text-[11px] font-label-sm bg-secondary/15 text-secondary border border-secondary/30 shrink-0">Interactive</span>
-           </button>`
         : `<a class="font-body-md text-body-md font-medium text-on-surface hover:text-primary inline-flex items-center gap-1 ${isDone ? "line-through" : ""}" href="${url}" target="_blank" rel="noopener">
              <span>${safeName}</span>
              <span class="material-symbols-outlined text-on-surface-variant shrink-0" style="font-size: 14px;">open_in_new</span>
@@ -1843,7 +1848,12 @@ function render() {
           </div>
           <div class="md:col-span-2 font-label-sm text-label-sm text-on-surface-variant pr-2">${safeHint}</div>
           <div class="md:col-span-1">${getDiffBadge(diff)}</div>
-          <div class="md:col-span-1 flex md:justify-end">
+          <div class="md:col-span-1 flex md:justify-end items-center gap-1">
+            <button onclick="openNotesModal('${slug}', '${safeName.replace(/'/g, "\\'")}')" title="${hasNote ? "Edit approach note" : "Add approach note"}" aria-label="Approach note for ${safeName}" class="p-1 rounded transition-colors duration-150 ${
+              hasNote ? "text-secondary" : "text-on-surface-variant hover:text-on-surface"
+            }" type="button">
+              <span class="material-symbols-outlined ${hasNote ? "icon-filled" : ""}">edit_note</span>
+            </button>
             <button onclick="toggleRev('${slug}')" aria-label="Toggle revision" class="p-1 rounded transition-colors duration-150 ${
               isRev ? "text-tertiary-fixed-dim" : "text-on-surface-variant hover:text-on-surface"
             }" type="button">
@@ -1860,33 +1870,38 @@ function render() {
     : `<div class="px-space-md py-space-xl text-center font-body-sm text-on-surface-variant">No problems match your current filters.</div>`;
 }
 
-window.openNativeLesson = function(slug, title) {
-  const modal = document.getElementById("native-sd-modal");
-  const frame = document.getElementById("native-sd-frame");
-  const titleEl = document.getElementById("native-sd-title");
-  if (!modal || !frame) return;
-  if (titleEl) titleEl.textContent = title || "System Design";
-  const theme = state?.theme === "light" ? "light" : "dark";
-  let lang = "hi";
-  try { lang = localStorage.getItem("lesson_lang") === "en" ? "en" : "hi"; } catch {}
-  const syncSdLangBtns = (l) => {
-    const hi = document.getElementById("sd-lang-hi"), en = document.getElementById("sd-lang-en");
-    if (hi) hi.className = `px-2.5 py-1 font-label-sm rounded-md transition-colors ${l === "hi" ? "bg-surface-container-high text-on-surface font-semibold" : "text-on-surface-variant"}`;
-    if (en) en.className = `px-2.5 py-1 font-label-sm rounded-md transition-colors ${l === "en" ? "bg-surface-container-high text-on-surface font-semibold" : "text-on-surface-variant"}`;
-  };
-  syncSdLangBtns(lang);
-  frame.src = `sd/${slug}.html?embed=1&theme=${theme}&lang=${lang}`;
+window.openNotesModal = function(slug, title) {
+  const modal = document.getElementById("notes-modal");
+  const titleEl = document.getElementById("notes-modal-title");
+  const inputEl = document.getElementById("notes-modal-input");
+  const statusEl = document.getElementById("notes-modal-status");
+  if (!modal || !inputEl) return;
+  if (!state.notes) state.notes = {};
+  if (titleEl) titleEl.textContent = title || slug;
+  inputEl.value = state.notes[slug] || "";
+  statusEl.textContent = "Auto-saved to browser localStorage (syncs via Gist & Export JSON)";
   modal.classList.remove("hidden");
   modal.classList.add("flex");
-  const setLang = (l) => {
-    try { localStorage.setItem("lesson_lang", l); } catch {}
-    syncSdLangBtns(l);
-    frame.contentWindow?.postMessage({ type: "lesson-sync", lang: l }, "*");
+  setTimeout(() => inputEl.focus(), 40);
+  inputEl.oninput = () => {
+    const v = inputEl.value;
+    if (v.trim()) state.notes[slug] = v;
+    else delete state.notes[slug];
+    saveState();
+    statusEl.textContent = "Saved";
   };
-  document.getElementById("sd-lang-hi").onclick = () => setLang("hi");
-  document.getElementById("sd-lang-en").onclick = () => setLang("en");
-  const close = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); frame.src = "about:blank"; };
-  document.getElementById("close-native-sd-btn").onclick = close;
+  document.getElementById("notes-modal-clear").onclick = () => {
+    inputEl.value = "";
+    delete state.notes[slug];
+    saveState();
+    statusEl.textContent = "Cleared";
+  };
+  const close = () => {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+    render();
+  };
+  document.getElementById("close-notes-btn").onclick = close;
   modal.onclick = (e) => { if (e.target === modal) close(); };
 };
 
@@ -2043,6 +2058,21 @@ function renderBackendHandbook() {
     ? "px-3.5 py-1.5 rounded-lg border border-outline-variant font-label-md text-label-md text-on-surface inline-flex items-center gap-1.5"
     : "px-3.5 py-1.5 font-label-md text-label-md btn-pop inline-flex items-center gap-1.5 transition-all duration-150";
   nextBtn.onclick = () => { if (idx < total - 1) { activeSectionId = BACKEND_CHAPTERS[idx + 1].id; saveState(); render(); document.getElementById("backend-reader-section")?.scrollIntoView({ behavior: "smooth", block: "start" }); } };
+
+  const noteInput = document.getElementById("backend-note-input");
+  const noteStatus = document.getElementById("backend-note-status");
+  if (noteInput) {
+    if (!state.notes) state.notes = {};
+    noteInput.value = state.notes[ch.slug] || "";
+    if (noteStatus) noteStatus.textContent = "Saved in localStorage · Syncs via Gist/JSON";
+    noteInput.oninput = () => {
+      const v = noteInput.value;
+      if (v.trim()) state.notes[ch.slug] = v;
+      else delete state.notes[ch.slug];
+      saveState();
+      if (noteStatus) noteStatus.textContent = "Saved";
+    };
+  }
 
   renderActivity();
   renderLC();

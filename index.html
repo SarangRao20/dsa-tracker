@@ -110,50 +110,105 @@
   </script>
   <style>
     :root {
+      color-scheme: light;
       --paper: #f4ebe0;
       --paper-2: #f7efe4;
+      --sheet: #f9f2e8;
       --card: #f8f0e6;
-      --card-2: #fbf6ef;
+      --card-2: #f6eee3;
+      --code-bg: #f1e8db;
+      --hover-bg: #f1e8db;
       --line: #ddd3c5;
+      --line-soft: #e6ddd0;
       --line-strong: #c6bbac;
       --ink: #1d1b18;
       --ink-2: #34302b;
       --muted: #6f6961;
+      --muted-2: #8b847a;
       --green: #cfe3b2;
       --green-2: #b2d491;
+      --green-3: #7fc278;
       --green-tile: #e8efd9;
+      --green-tile-line: #c9d6b3;
       --green-ink: #2a7a3d;
+      --green-badge-bg: #e8efd9;
+      --green-badge-line: #c9d6b3;
       --green-hl: rgba(178, 212, 145, 0.85);
+      --orange: #fcdcbd;
+      --violet: #e7ddf5;
       --rust: #b8602f;
+      --amber-ink: #a5650c;
+      --amber-badge-bg: #fbe5bd;
+      --amber-badge-line: #d5b07a;
       --red: #b84032;
+      --red-ink: #8f2a22;
+      --red-badge-bg: #f8d5cf;
+      --red-badge-line: #ebbcb3;
+      --heat-1-bg: #dcefd2;
+      --heat-1-line: #bddb9e;
+      --heat-2-bg: #b2d491;
+      --heat-2-line: #8c9a3c;
+      --heat-3-bg: #2a7a3d;
+      --heat-3-ink: #f4ebe0;
       --drop: #1d1b18;
       --pop-shadow: 1.5px 2.5px 0 var(--drop);
       --card-hi: rgba(255, 255, 255, 0.65);
       --card-lo: rgba(80, 60, 35, 0.06);
-      --card-sh: rgba(80, 60, 35, 0.25);
+      --card-sh: rgba(80, 60, 35, 0.35);
+      --modal-backdrop: rgba(29, 27, 24, 0.45);
     }
     html.dark {
+      color-scheme: dark;
       --paper: #211e1a;
       --paper-2: #25211c;
+      --sheet: #28241f;
       --card: #26231e;
-      --card-2: #1c1915;
+      --card-2: #24201c;
+      --code-bg: #1d1b17;
+      --hover-bg: #2d2822;
       --line: #342f28;
+      --line-soft: #29251f;
       --line-strong: #4f473d;
       --ink: #efe6d6;
       --ink-2: #ddd3c2;
       --muted: #a3998b;
+      --muted-2: #8d7f6c;
       --green: #3f4c2b;
       --green-2: #2e3b22;
-      --green-tile: #2e3b22;
-      --green-ink: #7fc278;
+      --green-3: #7fc278;
+      --green-tile: #505c38;
+      --green-tile-line: #3b422e;
+      --green-ink: #b3e5bf;
+      --green-badge-bg: #2e3b22;
+      --green-badge-line: #3f4c2b;
       --green-hl: rgba(104, 146, 64, 0.65);
+      --orange: #5a4531;
+      --violet: #493563;
       --rust: #d97a4f;
+      --amber-ink: #ebd1ad;
+      --amber-badge-bg: #5a4b30;
+      --amber-badge-line: #6d4a0c;
       --red: #e57368;
+      --red-ink: #ebb2ad;
+      --red-badge-bg: #5f3a33;
+      --red-badge-line: #7d241d;
+      --heat-1-bg: #293820;
+      --heat-1-line: #3c502d;
+      --heat-2-bg: #505c38;
+      --heat-2-line: #689240;
+      --heat-3-bg: #7fc278;
+      --heat-3-ink: #1d1b18;
       --drop: #050403;
       --pop-shadow: 1.5px 2.5px 0 var(--drop);
       --card-hi: rgba(255, 240, 220, 0.04);
       --card-lo: rgba(0, 0, 0, 0.14);
-      --card-sh: rgba(0, 0, 0, 0.45);
+      --card-sh: rgba(0, 0, 0, 0.63);
+      --modal-backdrop: rgba(5, 4, 3, 0.72);
+    }
+
+    ::selection {
+      background: var(--green);
+      color: var(--ink);
     }
 
     body {
@@ -192,19 +247,67 @@
     .bg-surface-container-low, aside { background-color: var(--card) !important; }
     .bg-surface-container-lowest { background-color: var(--card-2) !important; }
     .bg-surface-container-high { background-color: var(--paper-2) !important; }
+    .bg-surface-container-highest { background-color: var(--hover-bg) !important; }
+    .bg-surface-container-lowest\/80 { background-color: var(--modal-backdrop) !important; }
+    .hover\:bg-surface-container-high:hover { background-color: var(--hover-bg) !important; }
     .text-on-surface, .text-on-background { color: var(--ink) !important; }
+    .hover\:text-on-surface:hover { color: var(--ink) !important; }
+    .hover\:text-primary:hover { color: var(--green-ink) !important; }
+    .hover\:text-secondary:hover { color: var(--green-ink) !important; }
     .text-on-surface-variant { color: var(--muted) !important; }
+    .text-on-surface-variant\/60,
+    .placeholder\:text-on-surface-variant\/60::placeholder { color: var(--muted-2) !important; }
+    .text-outline-variant { color: var(--line-strong) !important; }
     .border-outline-variant,
     .divide-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: var(--line) !important; }
+    .border-outline-variant\/40 { border-color: var(--line-soft) !important; }
+    .hover\:border-outline:hover { border-color: var(--line-strong) !important; }
+    .focus\:border-outline:focus { border-color: var(--ink-2) !important; }
+    .border-secondary { border-color: var(--heat-3-bg) !important; }
+    .ring-primary { --tw-ring-color: var(--ink) !important; }
     .bg-primary { background-color: var(--ink) !important; }
     .text-primary { color: var(--ink) !important; }
     .text-secondary { color: var(--green-ink) !important; }
-    .bg-secondary { background-color: var(--green-ink) !important; }
-    .text-on-secondary { color: var(--paper) !important; }
-    .text-tertiary-fixed-dim { color: var(--rust) !important; }
+    .bg-secondary { background-color: var(--green-3) !important; }
+    .bg-secondary.text-on-secondary { background-color: var(--heat-3-bg) !important; color: var(--heat-3-ink) !important; border-color: var(--heat-3-bg) !important; }
+    .bg-secondary\/10 { background-color: var(--green-badge-bg) !important; }
+    .border-secondary\/20 { border-color: var(--green-badge-line) !important; }
+    .bg-secondary\/25 { background-color: var(--heat-1-bg) !important; }
+    .border-secondary\/40 { border-color: var(--heat-1-line) !important; }
+    .bg-secondary\/50 { background-color: var(--heat-2-bg) !important; }
+    .border-secondary\/60 { border-color: var(--heat-2-line) !important; }
+    .text-on-secondary { color: var(--heat-3-ink) !important; }
+    .text-tertiary-fixed-dim { color: var(--amber-ink) !important; }
     .bg-tertiary-fixed-dim { background-color: var(--rust) !important; }
-    .text-error { color: var(--red) !important; }
+    .bg-tertiary-fixed-dim\/10 { background-color: var(--amber-badge-bg) !important; }
+    .border-tertiary-fixed-dim\/20 { border-color: var(--amber-badge-line) !important; }
+    .text-error { color: var(--red-ink) !important; }
+    .bg-error { background-color: var(--red) !important; }
+    .bg-error\/10 { background-color: var(--red-badge-bg) !important; }
+    .border-error\/20 { border-color: var(--red-badge-line) !important; }
     pre.text-on-surface { color: var(--ink) !important; }
+    code:not(pre code) {
+      border: 1px solid var(--line);
+      background: var(--code-bg);
+      font-family: "JetBrains Mono", monospace;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.9em;
+      color: var(--ink);
+    }
+    .code-well { background-color: var(--code-bg) !important; border-color: var(--line) !important; }
+    .code-well-head { background-color: var(--card-2) !important; border-color: var(--line) !important; }
+    #status-filter, #difficulty-filter, [aria-label="Lesson language"] {
+      background-color: var(--code-bg) !important;
+      border-color: var(--line) !important;
+    }
+    #search-input {
+      background-color: var(--code-bg) !important;
+      border-color: var(--line-strong) !important;
+    }
+    #search-input:focus {
+      border-color: var(--ink-2) !important;
+    }
 
     /* Tactile editorial cards & pop buttons */
     .paper-card {
@@ -221,7 +324,7 @@
     .btn-pop {
       background: var(--green) !important;
       border: 1.5px solid var(--ink) !important;
-      box-shadow: var(--pop-shadow) !important;
+      box-shadow: inset 0 1px 0 var(--card-hi), var(--pop-shadow) !important;
       color: var(--ink) !important;
       font-weight: 700 !important;
       border-radius: 8px !important;
@@ -238,7 +341,7 @@
     .sheet-tab-btn.is-active {
       background: var(--green) !important;
       border: 1.5px solid var(--ink) !important;
-      box-shadow: var(--pop-shadow);
+      box-shadow: inset 0 1px 0 var(--card-hi), var(--pop-shadow);
       color: var(--ink) !important;
       font-weight: 700 !important;
     }
@@ -250,21 +353,22 @@
       background-color: transparent !important;
     }
     .problem-row:hover {
-      background-color: var(--paper-2) !important;
+      background-color: var(--hover-bg) !important;
     }
     .table-head-paper {
       background-color: var(--paper-2) !important;
     }
     .nav-item-active {
       background-color: var(--green-tile) !important;
-      border: 1px solid var(--line-strong) !important;
+      border: 1px solid var(--green-tile-line) !important;
+      box-shadow: inset 0 1px 0 var(--card-hi);
       color: var(--ink) !important;
       font-weight: 600 !important;
     }
     .filter-pill.is-active {
       background: var(--green) !important;
       border: 1.5px solid var(--ink) !important;
-      box-shadow: 1px 1.5px 0 var(--drop) !important;
+      box-shadow: inset 0 1px 0 var(--card-hi), 1px 1.5px 0 var(--drop) !important;
       color: var(--ink) !important;
       font-weight: 700 !important;
     }
@@ -273,12 +377,12 @@
     }
   </style>
 </head>
-<body class="bg-background text-on-background font-body-md text-body-md antialiased selection:bg-surface-container-highest selection:text-on-surface">
+<body class="bg-background text-on-background font-body-md text-body-md antialiased">
 
   <!-- Mobile Top Bar -->
   <header class="md:hidden flex items-center justify-between px-space-md py-space-sm topbar-paper sticky top-0 z-30">
     <div class="flex items-center gap-2.5">
-      <svg class="w-6 h-6 shrink-0" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10.6V15.4M8.2 19.4V15.4H23.8V18.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="9" y="2.4" width="14" height="8.6" rx="2.6" fill="#cfe3b2" stroke="#1d1b18" stroke-width="2"/><rect x="2" y="19.4" width="12.4" height="9" rx="2.6" fill="#fcd4ad" stroke="#1d1b18" stroke-width="2"/><rect x="17.6" y="19.4" width="12.4" height="9" rx="2.6" fill="#e7ddf5" stroke="#1d1b18" stroke-width="2"/></svg>
+      <svg class="w-6 h-6 shrink-0" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10.6V15.4M8.2 19.4V15.4H23.8V18.6" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="9" y="2.4" width="14" height="8.6" rx="2.6" fill="var(--green)" stroke="var(--ink)" stroke-width="2"/><rect x="2" y="19.4" width="12.4" height="9" rx="2.6" fill="var(--orange)" stroke="var(--ink)" stroke-width="2"/><rect x="17.6" y="19.4" width="12.4" height="9" rx="2.6" fill="var(--violet)" stroke="var(--ink)" stroke-width="2"/></svg>
       <span class="font-label-md text-[15px] font-bold tracking-tight text-on-surface"><span class="brand-hl">First Principles</span></span>
     </div>
     <button aria-label="Toggle navigation" class="p-1.5 rounded-lg border border-outline-variant text-on-surface-variant hover:text-on-surface transition-colors duration-150" id="mobile-menu-btn" type="button">
@@ -294,7 +398,7 @@
       <div class="flex flex-col min-h-0 flex-1">
         <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant">
           <div class="flex items-center gap-2.5">
-            <svg class="w-6 h-6 shrink-0" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10.6V15.4M8.2 19.4V15.4H23.8V18.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="9" y="2.4" width="14" height="8.6" rx="2.6" fill="#cfe3b2" stroke="#1d1b18" stroke-width="2"/><rect x="2" y="19.4" width="12.4" height="9" rx="2.6" fill="#fcd4ad" stroke="#1d1b18" stroke-width="2"/><rect x="17.6" y="19.4" width="12.4" height="9" rx="2.6" fill="#e7ddf5" stroke="#1d1b18" stroke-width="2"/></svg>
+            <svg class="w-6 h-6 shrink-0" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10.6V15.4M8.2 19.4V15.4H23.8V18.6" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="9" y="2.4" width="14" height="8.6" rx="2.6" fill="var(--green)" stroke="var(--ink)" stroke-width="2"/><rect x="2" y="19.4" width="12.4" height="9" rx="2.6" fill="var(--orange)" stroke="var(--ink)" stroke-width="2"/><rect x="17.6" y="19.4" width="12.4" height="9" rx="2.6" fill="var(--violet)" stroke="var(--ink)" stroke-width="2"/></svg>
             <span class="font-label-md text-[15px] font-bold tracking-tight text-on-surface"><span class="brand-hl">First Principles</span></span>
             <span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant">SDE</span>
           </div>
@@ -500,8 +604,8 @@
               <p class="font-label-sm text-label-sm text-on-surface-variant">CORE PATTERNS</p>
               <ul class="space-y-space-sm text-body-sm font-body-sm text-on-surface-variant" id="phase-algos-list"></ul>
             </div>
-            <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
-              <div class="flex items-center justify-between px-space-md py-1.5 border-b border-outline-variant bg-surface-container-low">
+            <div class="lg:col-span-7 code-well border border-outline-variant rounded-xl overflow-hidden">
+              <div class="code-well-head flex items-center justify-between px-space-md py-1.5 border-b border-outline-variant">
                 <span class="font-label-sm text-label-sm text-on-surface-variant" id="template-filename">template.py</span>
                 <button class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-high text-label-sm font-label-sm text-on-surface transition-colors duration-150" id="copy-code-btn" type="button">
                   <span class="material-symbols-outlined" style="font-size: 13px;">content_copy</span>
@@ -561,7 +665,7 @@
   </main>
 
   <!-- 4-Step Loop & Constraints Modal -->
-  <div class="fixed inset-0 z-50 hidden items-center justify-center p-space-md" style="background: rgba(29, 27, 24, 0.45);" id="guide-modal">
+  <div class="fixed inset-0 z-50 hidden items-center justify-center p-space-md" style="background: var(--modal-backdrop); backdrop-filter: blur(2px);" id="guide-modal">
     <div class="paper-card max-w-3xl w-full max-h-[88vh] overflow-y-auto p-space-lg space-y-space-md">
       <div class="flex items-center justify-between border-b border-outline-variant pb-space-sm">
         <h2 class="font-headline-md text-headline-md text-on-surface">4-Step Problem Solving Loop &amp; Constraints</h2>
